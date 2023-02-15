@@ -1,73 +1,35 @@
 import {useEffect, useState} from 'react';
-import Table from 'react-bootstrap/Table';
+import Card from 'react-bootstrap/Card';
+import ListGroup from 'react-bootstrap/ListGroup';
 import axios from "axios";
 
 export default function Counter(props) {
 
 
-    const [tabletList, setTabletList] = useState([])
+    const [userList, setUserList] = useState([])
 
     useEffect(() => {
         refreshProjectList();
     }, [])
 
-    function processTableData(tablets) {
-        let res = [];
-        console.log("tablets==>", tablets)
-        tablets.forEach(tablet => {
-            tablet.users.forEach(user => {
-                user.activity.forEach(row =>
-                    res.push(
-                        {
-                            tablet: tablet.tablet,
-                            firstName: user.firstName,
-                            lastName: user.lastName,
-                            listName: row.listName,
-                            total: row.total,
-                            completed: row.completed
-                        }
-                    )
-                )
-            })
-        });
-        console.log(res);
-        return res;
-    }
-
     function refreshProjectList() {
-        axios.get('http://danakapp.org:8080/api/all-activities')
-            .then(res => setTabletList(res.data))
+        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
+            .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }
 
-    return (
-        <Table striped bordered hover>
-            <thead>
-            <tr>
-                <th>#</th>
-                <th>Tablet</th>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>List name</th>
-                <th>Total</th>
-                <th>Completed</th>
-            </tr>
-            </thead>
-            <tbody>
-            {
-                processTableData(tabletList).map((row, idx) => (
-                    <tr key={idx}>
-                        <td>{idx+1}</td>
-                        <td>{row.tablet}</td>
-                        <td>{row.firstName}</td>
-                        <td>{row.lastName}</td>
-                        <td>{row.listName}</td>
-                        <td>{row.total}</td>
-                        <td>{row.completed}</td>
-                    </tr>
-                ))
-            }
-            </tbody>
-        </Table>
+    return userList.map((value, index) =>
+        <Card className='text-center d-inline-block' style={{ margin:'1rem',width: '18rem' }}>
+            <Card.Header>{value.firstName} {value.lastName} 👤</Card.Header>
+            <ListGroup variant="flush">
+                {value.userActivities.map(activity=>
+                    <ListGroup.Item  style={{textAlign: 'left'}} >
+                        📋<b> List name: </b>{activity.listName}<br/>
+                        📱<b> All units: </b> {activity.totals}<br/>
+                        ✅<b> Completed units: </b>{activity.completes}</ListGroup.Item>
+                )}
+            </ListGroup>
+        </Card>
     )
+
 }
