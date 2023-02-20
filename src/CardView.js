@@ -18,18 +18,26 @@ export default function CardView(props) {
             .catch(err => console.log(err))
     }
 
-    return userList.map((value, index) =>
-        <Card className='text-center d-inline-block' style={{ margin:'1rem',width: '18rem' }}>
-            <Card.Header>{value.firstName} {value.lastName} 👤</Card.Header>
-            <ListGroup variant="flush">
-                {value.userActivities.map(activity=>
-                    <ListGroup.Item  style={{textAlign: 'left'}} >
-                        📋<b> List name: </b>{activity.listName}<br/>
-                        📱<b> All units: </b> {activity.totals}<br/>
-                        ✅<b> Completed units: </b>{activity.completes}</ListGroup.Item>
-                )}
-            </ListGroup>
-        </Card>
+    return (
+        <>
+            {userList.map((value, index) =>
+                <Card className='text-center d-inline-block' style={{margin: '1rem', width: '18rem'}}>
+                    <Card.Header>{value.firstName} {value.lastName} 👤</Card.Header>
+                    <ListGroup variant="flush">
+                        {value.userActivities.map(activity =>
+                            <ListGroup.Item style={{textAlign: 'left'}}>
+                                📋<b> List name: </b>{activity.listName}<br/>
+                                📱<b> All units: </b> {activity.totals}<br/>
+                                ✅<b> Completed units: </b>{activity.completes}</ListGroup.Item>
+                        )}
+                    </ListGroup>
+                </Card>
+            )}
+            <br/>
+            <br/>
+            <br/>
+            <a href="/desktop">Switch to desktop view</a>
+        </>
     )
 
 }

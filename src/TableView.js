@@ -38,7 +38,7 @@ export default function TableView(props) {
                 firstName: user.firstName,
                 lastName: user.lastName,
                 columns: listNameArray.map(listName => {
-                    let hits = user.userActivities.find(activity => activity.listName == listName[0]);
+                    let hits = user.userActivities.find(activity => activity.listName === listName[0]);
                     if (!hits || hits.isEmpty) return 0
                     else return hits.completes
                 })
@@ -48,36 +48,39 @@ export default function TableView(props) {
     }
 
     return (
-        <Table striped bordered hover>
-            <thead>
-            <tr>
-                <th>#</th>
-                <th>First Name</th>
-                <th>Last Name</th>
+        <>
+            <Table striped bordered hover>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    {
+                        listNameArray.map(
+                            ([key, value]) => <th>{value.displayListName}({value.total})</th>
+                        )
+                    }
+                </tr>
+                </thead>
+                <tbody>
                 {
-                    listNameArray.map(
-                        ([key, value]) => <th>{value.displayListName}({value.total})</th>
-                    )
+                    produceFlatDataForTable(listNameArray, userList).map((row, idx) => (
+                        <tr key={idx}>
+                            <td>{idx + 1}</td>
+                            <td>{row.firstName}</td>
+                            <td>{row.lastName}</td>
+                            {
+                                row.columns.map(column=>
+                                    <td>{column}</td>
+                                )
+                            }
+                        </tr>
+                    ))
                 }
-            </tr>
-            </thead>
-            <tbody>
-            {
-                produceFlatDataForTable(listNameArray, userList).map((row, idx) => (
-                    <tr key={idx}>
-                        <td>{idx + 1}</td>
-                        <td>{row.firstName}</td>
-                        <td>{row.lastName}</td>
-                        {
-                            row.columns.map(column=>
-                                <td>{column}</td>
-                            )
-                        }
-                    </tr>
-                ))
-            }
-            </tbody>
-        </Table>
+                </tbody>
+            </Table>
+            <a href="/mobile">Switch to mobile view</a>
+        </>
 
     )
 
