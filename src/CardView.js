@@ -3,7 +3,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import axios from "axios";
 
-export default function Counter(props) {
+export default function CardView(props) {
 
 
     const [userList, setUserList] = useState([])
@@ -13,7 +13,7 @@ export default function Counter(props) {
     }, [])
 
     function refreshProjectList() {
-        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
+        axios.get('http://localhost:8080/api/all-activities-by-user')
             .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }

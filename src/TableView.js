@@ -1,0 +1,85 @@
+import {useEffect, useState} from 'react';
+import Table from 'react-bootstrap/Table';
+import axios from "axios";
+
+export default function TableView(props) {
+
+
+    const [userList, setUserList] = useState([])
+
+    useEffect(() => {
+        refreshProjectList();
+    }, [])
+
+    function processColumns(users) {
+        let columns = new Map();
+        users.forEach(user =>
+            user.userActivities.forEach((userActivity, idx) => {
+                    if (!columns.has(userActivity.listName)) {
+                        columns.set(userActivity.listName, {index: idx, total: userActivity.totals, displayListName: userActivity.displayListName})
+                    }
+                }
+            )
+        )
+        return columns;
+    }
+
+    function refreshProjectList() {
+        axios.get('http://localhost:8080/api/all-activities-by-user')
+            .then(res => setUserList(res.data))
+            .catch(err => console.log(err))
+    }
+
+    const listNameArray = Array.from(processColumns(userList));
+
+    function produceFlatDataForTable(listNameArray, users) {
+        return users.map(user => {
+            return {
+                firstName: user.firstName,
+                lastName: user.lastName,
+                columns: listNameArray.map(listName => {
+                    let hits = user.userActivities.find(activity => activity.listName == listName[0]);
+                    if (!hits || hits.isEmpty) return 0
+                    else return hits.completes
+                })
+
+            }
+        });
+    }
+
+    return (
+        <Table striped bordered hover>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                {
+                    listNameArray.map(
+                        ([key, value]) => <th>{value.displayListName}({value.total})</th>
+                    )
+                }
+            </tr>
+            </thead>
+            <tbody>
+            {
+                produceFlatDataForTable(listNameArray, userList).map((row, idx) => (
+                    <tr key={idx}>
+                        <td>{idx + 1}</td>
+                        <td>{row.firstName}</td>
+                        <td>{row.lastName}</td>
+                        {
+                            row.columns.map(column=>
+                                <td>{column}</td>
+                            )
+                        }
+                    </tr>
+                ))
+            }
+            </tbody>
+        </Table>
+
+    )
+
+
+}

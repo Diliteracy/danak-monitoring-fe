@@ -1,5 +1,5 @@
 import './App.css';
-import Counter from './Counter'
+import TableView from './TableView';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 function App() {
@@ -8,7 +8,7 @@ function App() {
         <br/>
         <h1>Danak user activities</h1>
         <hr/>
-      <Counter/>
+      <TableView/>
     </div>
   );
 }
