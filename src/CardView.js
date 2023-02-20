@@ -13,7 +13,7 @@ export default function CardView(props) {
     }, [])
 
     function refreshProjectList() {
-        axios.get('http://localhost:8080/api/all-activities-by-user')
+        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
             .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }
@@ -26,7 +26,7 @@ export default function CardView(props) {
                     <ListGroup variant="flush">
                         {value.userActivities.map(activity =>
                             <ListGroup.Item style={{textAlign: 'left'}}>
-                                📋<b> List name: </b>{activity.listName}<br/>
+                                📋<b> List name: </b>{activity.displayListName}<br/>
                                 📱<b> All units: </b> {activity.totals}<br/>
                                 ✅<b> Completed units: </b>{activity.completes}</ListGroup.Item>
                         )}
