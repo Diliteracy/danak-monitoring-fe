@@ -4,14 +4,16 @@ node {
     stage('checkout') {
         checkout scm
     }
-
+    stage('remove node_modules') {
+        sh "rm -rf ./node_modules"
+    }
     stage('yarn') {
         sh "npm install"
     }
-    stage('delete') {
+    stage('delete instance') {
         sh 'pm2 delete danakfront'
     }
-    stage('yarn start') {
+    stage('start instance') {
         sh 'pm2 start "yarn start" --name danakfront'
     }
 }
