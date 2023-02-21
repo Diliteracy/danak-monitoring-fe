@@ -14,7 +14,6 @@ node {
         sh "npm install"
     }
     stage('yarn start') {
-        sh 'yarn start &'
-        sleep 20
+        sh 'nohup yarn start 2>/dev/null 1>/dev/null&'
     }
 }
