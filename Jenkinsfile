@@ -18,5 +18,6 @@ node {
     }
     stage('start instance') {
         sh 'pm2 start "yarn start" --name danakfront'
+        sleep 50
     }
 }
