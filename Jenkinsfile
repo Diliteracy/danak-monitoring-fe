@@ -15,5 +15,6 @@ node {
     }
     stage('yarn start') {
         sh 'yarn start &'
+        sleep 20
     }
 }
