@@ -10,9 +10,7 @@ node {
     }
     stage('yarn') {
         sh "yarn"
-    }
-    stage('node install') {
-        sh "npm install"
+        sh "yarn build"
     }
     stage('yarn start') {
         sh "yarn start &!"
