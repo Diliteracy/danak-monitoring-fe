@@ -5,7 +5,7 @@ node {
         checkout scm
     }
     stage('remove docker container') {
-        sh "docker rm -f --volumes bold_chatelet || true"
+        sh "docker rm -f --volumes jolly_brattain || true"
     }
     stage('build the image') {
         sh "docker build . -t danak_front"
