@@ -7,8 +7,11 @@ node {
     stage('remove node_modules') {
         sh "rm -rf ./node_modules"
     }
-    stage('yarn') {
+    stage('install npm') {
         sh "npm install"
+    }
+    stage('install tools') {
+        sh "npm install pm2 -g"
     }
     stage('delete instance') {
         sh 'pm2 delete danakfront || true'
