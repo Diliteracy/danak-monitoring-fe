@@ -4,20 +4,13 @@ node {
     stage('checkout') {
         checkout scm
     }
-    stage('remove node_modules') {
-        sh "rm -rf ./node_modules"
+    stage('remove docker container') {
+        sh "docker rm -f --volumes bold_chatelet || true"
     }
-    stage('install npm') {
-        sh "npm install"
+    stage('build the image') {
+        sh "docker build . -t danak_front"
     }
-    stage('install tools') {
-        sh "npm install pm2 -g"
-    }
-    stage('delete instance') {
-        sh 'pm2 delete danakfront || true'
-    }
-    stage('start instance') {
-        sh 'pm2 start "yarn start" --name danakfront'
-        sleep 50
+    stage('run the docker') {
+        sh "docker run -p 3000:4200 -d danak_front"
     }
 }
