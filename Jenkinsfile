@@ -11,10 +11,9 @@ node {
         sh "fuser -k -n tcp 4200|| true"
     }
     stage('yarn') {
-        sh "yarn"
-        sh "yarn build"
+        sh "npm install"
     }
     stage('yarn start') {
-        sh "yarn start &!"
+        sh "npm start &!"
     }
 }
