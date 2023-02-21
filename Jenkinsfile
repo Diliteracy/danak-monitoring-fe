@@ -11,7 +11,7 @@ node {
         sh "npm install"
     }
     stage('delete instance') {
-        sh 'pm2 delete danakfront'
+        sh 'pm2 delete danakfront || true'
     }
     stage('start instance') {
         sh 'pm2 start "yarn start" --name danakfront'
