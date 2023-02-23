@@ -1,7 +1,7 @@
 pipeline {
     agent {
         docker {
-            image 'node'
+            image 'node:18.14.2-alpine3.17'
             args '-p 4200:4200'
         }
     }
