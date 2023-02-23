@@ -1,19 +1,31 @@
-#!/usr/bin/env groovy
-
-node {
-    stage('checkout') {
-        checkout scm
+pipeline {
+    agent {
+        docker {
+            image 'node:lts-buster-slim'
+            args '-p 4200:4200'
+        }
     }
-    stage('install') {
-        npm 'install -g -s --no-progress yarn'
+    environment {
+        CI = 'true'
     }
-    stage('yarn') {
-        yarn ''
-    }
-    stage('build') {
-        yarn 'run build'
-    }
-    stage('cache') {
-        yarn 'cache clean'
+    stages {
+        stage('checkout') {
+            checkout scm
+        }
+        stage('Build') {
+            steps {
+                sh 'npm install'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh './jenkins/scripts/test.sh'
+            }
+        }
+        stage('Deliver') {
+            steps {
+                sh './jenkins/scripts/deliver.sh'
+            }
+        }
     }
 }
