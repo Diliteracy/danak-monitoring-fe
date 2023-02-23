@@ -1,17 +1,13 @@
-FROM node:18-alpine as base
+FROM node:18.14.2-alpine3.17
 
-WORKDIR /src
-COPY package*.json /
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . .
+
 EXPOSE 4200
 
-FROM base as production
-ENV NODE_ENV=production
-RUN npm ci
-COPY . /
-CMD ["node", "bin/www"]
-
-FROM base as dev
-ENV NODE_ENV=development
-RUN npm install -g nodemon && npm install
-COPY . /
-CMD ["nodemon", "bin/www"]
+CMD [ "npm", "start" ]
