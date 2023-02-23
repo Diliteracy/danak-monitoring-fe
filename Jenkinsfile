@@ -1,29 +1,18 @@
 pipeline {
-    agent {
-        docker {
-            image 'node:18.14.2-alpine3.17'
-            args '-p 3000:3000'
-        }
-    }
-    environment {
-        CI = 'true'
-    }
     stages {
         stage('checkout') {
             steps {
                 checkout scm
             }
         }
-        stage('Build') {
+        stage('Remove network and existing containers') {
             steps {
-                sh 'npm install'
+                sh 'docker compose down'
             }
         }
-        stage('Deliver') {
+        stage('Rebuild and recreate services') {
             steps {
-                sh './jenkins/scripts/deliver.sh'
-                input message: 'Finished using the web site? (Click "Proceed" to continue)'
-                sh './jenkins/scripts/kill.sh'
+                sh 'docker compose up -d --no-deps --build'
             }
         }
     }
