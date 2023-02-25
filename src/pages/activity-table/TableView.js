@@ -52,34 +52,36 @@ export default function TableView(props) {
             <Table id={'tablecontent'} striped bordered hover>
                 <thead>
                 <tr>
-                    <th>#</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
                     {
                         listNameArray.map(
                             ([key, value]) => <th>{value.displayListName}({value.total})</th>
                         )
                     }
+                    <th>نام خانوادگی</th>
+
+                    <th>نام</th>
+
+                    <th>ردیف</th>
+
                 </tr>
                 </thead>
                 <tbody>
                 {
                     produceFlatDataForTable(listNameArray, userList).map((row, idx) => (
                         <tr key={idx}>
-                            <td>{idx + 1}</td>
-                            <td>{row.firstName}</td>
-                            <td>{row.lastName}</td>
                             {
                                 row.columns.map(column=>
                                     <td>{column}</td>
                                 )
                             }
+                            <td>{row.lastName}</td>
+                            <td>{row.firstName}</td>
+                            <td>{idx + 1}</td>
                         </tr>
                     ))
                 }
                 </tbody>
             </Table>
-            <a href="/mobile">Switch to mobile view</a>
         </>
 
     )

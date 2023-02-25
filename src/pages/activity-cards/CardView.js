@@ -39,7 +39,6 @@ export default function CardView(props) {
                 <br/>
                 <br/>
                 <br/>
-                <a href="/desktop">Switch to desktop view</a>
             </div>
         </>
     )
