@@ -9,7 +9,11 @@ import Panel from "./pages/panel/Panel";
 function App() {
     return (
         <div className="App">
-            <Panel/>
+            <Routes>
+                <Route path="/" element={<Panel/>}/>
+                <Route path="/login" element={<Login/>}/>
+            </Routes>
+
         </div>
     );
 }
