@@ -25,7 +25,7 @@ export default function TableView(props) {
     }
 
     function refreshProjectList() {
-        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
+        axios.get('https://api.danakapp.org/api/all-activities-by-user')
             .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }
