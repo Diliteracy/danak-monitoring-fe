@@ -1,0 +1,29 @@
+#content {
+    position: relative;
+    height: 100%;
+    max-width: initial;
+    padding-right: 250px ;
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0px;
+    min-height: 0px;
+    flex-direction: column;
+}
+
+#sidebar {
+    z-index: 11;
+    position: fixed;
+    height: 100%;
+    max-width: initial;
+    box-sizing: border-box;
+    min-width: 0px;
+    min-height: 0px;
+    right: 0;
+    flex-direction: column;
+    width: 17em !important;
+    background-color: #a9a9a9;
+    outline: 1px solid #708090;
+}
+#sidebarcontents {
+    padding: 5px 0px 5px 0px;
+}

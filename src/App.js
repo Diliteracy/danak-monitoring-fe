@@ -1,19 +1,15 @@
 import './App.css';
-import TableView from './TableView';
+import TableView from './pages/activity-table/TableView';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Routes, Route } from "react-router-dom";
-import CardView from "./CardView";
+import CardView from "./pages/activity-cards/CardView";
 import Login from "./pages/login/Login";
+import Panel from "./pages/panel/Panel";
 
 function App() {
     return (
         <div className="App">
-            <Routes>
-                    <Route path="/" element={<Login/>}/>
-                    <Route path="/desktop" element={<TableView/>}/>
-                    <Route path="/mobile" element={<CardView/>}/>
-                    <Route path="/login" element={<Login/>}/>
-            </Routes>
+            <Panel/>
         </div>
     );
 }

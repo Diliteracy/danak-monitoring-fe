@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import Table from 'react-bootstrap/Table';
 import axios from "axios";
-
+import './TableView.css'
 export default function TableView(props) {
 
 
@@ -49,7 +49,7 @@ export default function TableView(props) {
 
     return (
         <>
-            <Table striped bordered hover>
+            <Table id={'tablecontent'} striped bordered hover>
                 <thead>
                 <tr>
                     <th>#</th>
