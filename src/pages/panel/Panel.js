@@ -1,23 +1,19 @@
 import {Sidebar, Menu, MenuItem, SubMenu, useProSidebar} from "react-pro-sidebar";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import TocIcon from '@mui/icons-material/Toc';
+import TableViewIcon from '@mui/icons-material/TableView';
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import WidgetsIcon from '@mui/icons-material/Widgets';
+import SummarizeIcon from '@mui/icons-material/Summarize';
 import './Panel.css'
 import {Helmet} from "react-helmet";
 import {Link, Route, Routes} from 'react-router-dom';
-import TableView from "../activity-table/TableView";
-import CardView from "../activity-cards/CardView";
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
 import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
-import {useState} from "react";
 
 export default function Panel({page}) {
     const {collapseSidebar, toggleSidebar, collapsed, toggled, broken, rtl} =
@@ -72,8 +68,8 @@ export default function Panel({page}) {
 
                         <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
                         <SubMenu icon={<TocIcon/>} label="فعالیت های کودکان">
-                            <MenuItem icon={<TocIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
-                            <MenuItem icon={<WidgetsIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
+                            <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
+                            <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
                         </SubMenu>
                     </Menu>
                 )}
