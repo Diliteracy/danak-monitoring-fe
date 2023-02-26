@@ -3,9 +3,24 @@ import '../../assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css'
 import './Login.css'
 import {Helmet} from 'react-helmet'
 import Tilt from 'react-tilt'
+import {useNavigate,useLocation} from 'react-router-dom';
+import { useId, useState } from 'react';
+import AuthenticationService from "../../lib/AuthenticationService";
+import queryString from 'query-string';
 
 export default function Login(props) {
 
+    const navigate = useNavigate();
+    const id = useId();
+    const [email, setEmail] = useState(props?.value ?? '');
+    const [password, setPassword] = useState(props?.value ?? '');
+    const location = useLocation();
+    function handleClick() {
+        AuthenticationService.registerSuccessfulLogin(email,password)
+
+        const { redirectTo } = queryString.parse(location.search);
+        navigate(redirectTo == null ? "/desktop" : redirectTo);
+    }
     return (
         <>
             <Helmet>
@@ -24,24 +39,24 @@ export default function Login(props) {
                                          alt={"Logo"}/>
                                 </div>
                             </Tilt>
-                            <form className="login100-form validate-form">
+                            <div className="login100-form validate-form">
                                 <span className="login100-form-title">وارد شوید</span>
                                 <div className="wrap-input100 validate-input" data-validate="ایمیل خود را وارد کنید ">
-                                    <input className="input100" type="text" name="email" placeholder="ایمیل"/>
+                                    <input id={id} value={email} onInput={e => setEmail(e.target.value)} className="input100" type="text" name="email" placeholder="ایمیل"/>
                                     <span className="focus-input100"/>
                                     <span className="symbol-input100">
                                         <i className="fa fa-envelope" aria-hidden="true"/>
                                     </span>
                                 </div>
                                 <div className="wrap-input100 validate-input" data-validate="رمز عبور خود را وارد کنید">
-                                    <input className="input100" type="password" name="pass" placeholder="رمز عبور"/>
+                                    <input  id={id} value={password} onInput={e => setPassword(e.target.value)} className="input100" type="password" name="pass" placeholder="رمز عبور"/>
                                     <span className="focus-input100"/>
                                     <span className="symbol-input100">
                                         <i className="fa fa-lock" aria-hidden="true"/>
                                     </span>
                                 </div>
                                 <div className="container-login100-form-btn">
-                                    <button onClick="window.location.assign('./panel.html');"
+                                    <button onClick={handleClick}
                                             className="login100-form-btn">
                                         ورود
                                     </button>
@@ -52,7 +67,7 @@ export default function Login(props) {
                                     <br/>
                                     <br/>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>

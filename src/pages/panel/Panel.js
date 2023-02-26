@@ -17,8 +17,9 @@ import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
+import {useState} from "react";
 
-function App() {
+export default function Panel({page}) {
     const {collapseSidebar, toggleSidebar, collapsed, toggled, broken, rtl} =
         useProSidebar();
 
@@ -34,36 +35,23 @@ function App() {
     };
 
     return (
-        <div
-            id="app"
-            style={({height: "100vh"}, {display: "flex", flexDirection: "row"})}
-        >
+        <div id="app" style={({height: "100vh"}, {display: "flex", flexDirection: "row"})}>
             <Helmet>
                 <meta charSet="utf-8"/>
                 <title>داناک | پنل مدیریت</title>
             </Helmet>
-            <Box id={'panelbox'} >
+            <Box id={'panelbox'}>
                 <AppBar sx={{background: '#DCEDC8'}} position="static">
                     <Toolbar>
-                        <Box sx={{ flexGrow: 0 }}>
+                        <Box sx={{flexGrow: 0}}>
                             <Tooltip title="Open settings">
-                                <IconButton sx={{ p: 0 }}>
-                                    <Avatar alt="Remy Sharp" src={require('../../assets/icons/profile/profile.png')} />
+                                <IconButton sx={{p: 0}}>
+                                    <Avatar alt="Remy Sharp" src={require('../../assets/icons/profile/profile.png')}/>
                                 </IconButton>
                             </Tooltip>
-                            <Menu
-                                sx={{ mt: '45px' }}
-                                id="menu-appbar"
-                                anchorOrigin={{
-                                    vertical: 'top',
-                                    horizontal: 'right',
-                                }}
-                                keepMounted
-                                transformOrigin={{
-                                    vertical: 'top',
-                                    horizontal: 'right',
-                                }}
-                            >
+                            <Menu sx={{mt: '45px'}} id="menu-appbar"
+                                  anchorOrigin={{vertical: 'top', horizontal: 'right',}} keepMounted
+                                  transformOrigin={{vertical: 'top', horizontal: 'right',}}>
                             </Menu>
                         </Box>
                         <Typography id={'apptitle'} variant="h6" component="div" sx={{flexGrow: 1}}>
@@ -73,20 +61,12 @@ function App() {
                     </Toolbar>
                 </AppBar>
             </Box>
-            <Sidebar id="sidebar"
-                     breakPoint="sm"
-                     transitionDuration={800}
-                     rtl={true}
-            >
+            <Sidebar id="sidebar" breakPoint="sm" transitionDuration={800} rtl={true}>
                 {!broken && (
                     <Menu>
-                        <MenuItem
-                            icon={<MenuOutlinedIcon/>}
-                            onClick={() => {
-                                collapseSidebar();
-                            }}
-                            style={{textAlign: "center"}}
-                        >
+                        <MenuItem icon={<MenuOutlinedIcon/>} onClick={() => {
+                            collapseSidebar();
+                        }} style={{textAlign: "center"}}>
                             {" "}
                         </MenuItem>
 
@@ -99,13 +79,8 @@ function App() {
                 )}
             </Sidebar>
             <main id={'content'}>
-                <Routes>
-                    <Route path="/desktop" element={<TableView/>}/>
-                    <Route path="/mobile" element={<CardView/>}/>
-                </Routes>
+                {page}
             </main>
         </div>
     );
 }
-
-export default App;

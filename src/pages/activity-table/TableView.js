@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import Table from 'react-bootstrap/Table';
 import axios from "axios";
 import './TableView.css'
+
 export default function TableView(props) {
 
 
@@ -25,7 +26,7 @@ export default function TableView(props) {
     }
 
     function refreshProjectList() {
-        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
+        axios.get(process.env.REACT_APP_API_URL + '/api/all-activities-by-user')
             .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }

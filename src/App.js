@@ -5,13 +5,23 @@ import { Routes, Route } from "react-router-dom";
 import CardView from "./pages/activity-cards/CardView";
 import Login from "./pages/login/Login";
 import Panel from "./pages/panel/Panel";
-
+import {useEffect} from "react";
+import PrivateRoute from "./lib/AuthenticatedRoute";
 function App() {
+
+    useEffect(() => {
+        window.process = {
+            ...window.process,
+        };
+    }, []);
     return (
         <div className="App">
             <Routes>
-                <Route path="/" element={<Panel/>}/>
+                <Route path="/" element={<Login/>}/>
                 <Route path="/login" element={<Login/>}/>
+                <Route path="/panel" element={<PrivateRoute><Panel/></PrivateRoute>}/>
+                <Route path="/desktop" element={<PrivateRoute><Panel page={<TableView/>}/></PrivateRoute>}/>
+                <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
             </Routes>
 
         </div>
