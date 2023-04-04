@@ -42,10 +42,11 @@ export default function TableView(props) {
             return {
                 firstName: user.firstName,
                 lastName: user.lastName,
+                androidId: user.tabletName,
                 columns: listNameArray.map(listName => {
                     let hits = user.userActivities
                         .find(activity => activity.listName.endsWith('.xml') ? activity.listName.slice(0, -4) === listName[0] : activity.listName === listName[0]);
-                    ;
+
                     if (!hits || hits.isEmpty) return 0
                     else return hits.completes
                 })
@@ -60,6 +61,7 @@ export default function TableView(props) {
                 <thead>
                 <tr>
                     <th>#</th>
+                    <th>AndroidID</th>
                     <th>First Name</th>
                     <th>Last Name</th>
                     {
@@ -74,6 +76,7 @@ export default function TableView(props) {
                     produceFlatDataForTable(listNameArray, userList).map((row, idx) => (
                         <tr key={idx}>
                             <td>{idx + 1}</td>
+                            <td>{row.androidId}</td>
                             <td>{row.firstName}</td>
                             <td>{row.lastName}</td>
                             {
