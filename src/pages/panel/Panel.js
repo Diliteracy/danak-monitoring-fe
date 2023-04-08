@@ -51,7 +51,7 @@ export default function Panel({page}) {
                             </Menu>
                         </Box>
                         <Typography id={'apptitle'} variant="h6" component="div" sx={{flexGrow: 1}}>
-                            پنل مدیریت کاربری
+                            {sessionStorage.getItem("firstName") + ' ' + sessionStorage.getItem("lastName")} | پنل مدیریت کاربری
                         </Typography>
 
                     </Toolbar>

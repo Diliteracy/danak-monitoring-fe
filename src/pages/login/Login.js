@@ -4,7 +4,7 @@ import './Login.css'
 import {Helmet} from 'react-helmet'
 import Tilt from 'react-tilt'
 import {useNavigate, useLocation} from 'react-router-dom';
-import {forwardRef, useId, useState} from 'react';
+import {forwardRef, useEffect, useId, useState} from 'react';
 import AuthenticationService from "../../lib/AuthenticationService";
 import queryString from 'query-string';
 import Snackbar from '@mui/material/Snackbar';
@@ -20,15 +20,25 @@ export default function Login(props) {
         open: false,
         alertMessage: 'نام کاربری یا رمز عبور اشتباه است'
     });
+    const navigate = useNavigate();
+    useEffect(() => {
+        // Check if token is present in cache
+        const token = sessionStorage.getItem("TOKEN");
+        console.log('TOKEN',token)
+        if (token) {
+            // Redirect to panel page
+            navigate("/desktop");
+        }
+    }, [navigate]);
     const {open, alertMessage} = state;
 
-    const navigate = useNavigate();
     const id = useId();
     const [email, setEmail] = useState(props?.value ?? '');
     const [password, setPassword] = useState(props?.value ?? '');
     const location = useLocation();
 
     function handleClick() {
+        sessionStorage.clear();
         axios({
             method: 'post',
             url: process.env.REACT_APP_API_URL + '/api/authenticate',
@@ -43,9 +53,22 @@ export default function Login(props) {
     }
 
     function doLogin(res) {
-        AuthenticationService.registerSuccessfulLogin(res.data.id_token)
-        const { redirectTo } = queryString.parse(location.search);
+        const token = res.data.id_token;
+        axios({
+            method: 'get',
+            url: process.env.REACT_APP_API_URL + '/api/account',
+            headers: {
+                Authorization: 'Bearer ' + token
+            }
+        }).then(res => storeAccount(res.data))
+            .catch(err => console.log("there was error with getting profile", err));
+        AuthenticationService.storeToken(token)
+        const {redirectTo} = queryString.parse(location.search);
         navigate(redirectTo == null ? "/desktop" : redirectTo);
+    }
+
+    function storeAccount(profile) {
+        AuthenticationService.storeProfile(profile)
     }
 
     function doFail(err) {
