@@ -1,10 +1,10 @@
 class AuthenticationService {
-    registerSuccessfulLogin(email, password) {
-        sessionStorage.setItem('USER', email)
+    registerSuccessfulLogin(token) {
+        sessionStorage.setItem('TOKEN', token)
     }
 
     isUserLoggedIn() {
-        let user = sessionStorage.getItem('USER');
+        let user = sessionStorage.getItem('TOKEN');
         return user != null;
     }
 
