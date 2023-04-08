@@ -13,4 +13,4 @@ services:
     stdin_open: true
     environment:
       - CHOKIDAR_USEPOLLING=true
-    command: npm start --save --legacy-peer-deps  react-tilt
+    command: npm start
