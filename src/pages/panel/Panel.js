@@ -1,12 +1,13 @@
 import {Sidebar, Menu, MenuItem, SubMenu, useProSidebar} from "react-pro-sidebar";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import ExitToApp from "@mui/icons-material/ExitToApp";
 import TocIcon from '@mui/icons-material/Toc';
 import TableViewIcon from '@mui/icons-material/TableView';
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import './Panel.css'
 import {Helmet} from "react-helmet";
-import {Link, Route, Routes} from 'react-router-dom';
+import {Link} from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
@@ -30,6 +31,12 @@ export default function Panel({page}) {
         }
     };
 
+    function getBarName() {
+        let firstName = sessionStorage.getItem("firstName");
+        if (!firstName) return "";
+        return firstName + ' ' + sessionStorage.getItem("lastName") + ' | ';
+    }
+
     return (
         <div id="app" style={({height: "100vh"}, {display: "flex", flexDirection: "row"})}>
             <Helmet>
@@ -51,7 +58,7 @@ export default function Panel({page}) {
                             </Menu>
                         </Box>
                         <Typography id={'apptitle'} variant="h6" component="div" sx={{flexGrow: 1}}>
-                            {sessionStorage.getItem("firstName") + ' ' + sessionStorage.getItem("lastName")} | پنل مدیریت کاربری
+                            {getBarName()} پنل مدیریت کاربری
                         </Typography>
 
                     </Toolbar>
@@ -71,6 +78,7 @@ export default function Panel({page}) {
                             <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
                             <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
                         </SubMenu>
+                        <MenuItem icon={<ExitToApp/>} component={<Link to="/logout"/>}>خروج از حساب</MenuItem>
                     </Menu>
                 )}
             </Sidebar>

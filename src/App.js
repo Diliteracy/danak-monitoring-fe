@@ -7,6 +7,7 @@ import Login from "./pages/login/Login";
 import Panel from "./pages/panel/Panel";
 import {useEffect} from "react";
 import PrivateRoute from "./lib/AuthenticatedRoute";
+import Logout from "./pages/logout/Logout";
 function App() {
 
     useEffect(() => {
@@ -22,6 +23,7 @@ function App() {
                 <Route path="/panel" element={<PrivateRoute><Panel/></PrivateRoute>}/>
                 <Route path="/desktop" element={<PrivateRoute><Panel page={<TableView/>}/></PrivateRoute>}/>
                 <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
+                <Route path="/logout" element={<Logout/>}/>
             </Routes>
 
         </div>
