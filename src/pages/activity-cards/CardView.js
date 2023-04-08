@@ -14,8 +14,11 @@ export default function CardView(props) {
     }, [])
 
     function refreshProjectList() {
-        axios.get(process.env.REACT_APP_API_URL + '/api/all-activities-by-user')
-            .then(res => setUserList(res.data))
+        axios({
+            method: 'get',
+            url: process.env.REACT_APP_API_URL + '/api/all-activities-by-user',
+            headers: {Authorization: 'Bearer ' + sessionStorage.getItem('TOKEN')},
+        }).then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }
 
