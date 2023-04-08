@@ -1,35 +1,82 @@
+import {Sidebar, Menu, MenuItem, SubMenu, useProSidebar} from "react-pro-sidebar";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import TocIcon from '@mui/icons-material/Toc';
+import TableViewIcon from '@mui/icons-material/TableView';
+import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
+import SummarizeIcon from '@mui/icons-material/Summarize';
 import './Panel.css'
 import {Helmet} from "react-helmet";
-import { Sidebar, Menu, MenuItem, SubMenu,useProSidebar } from 'react-pro-sidebar';
 import {Link, Route, Routes} from 'react-router-dom';
-import TableView from "../activity-table/TableView";
-import CardView from "../activity-cards/CardView";
-import Login from "../login/Login";
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
+import Avatar from '@mui/material/Avatar';
+import Tooltip from '@mui/material/Tooltip';
 
-export default function Panel(props) {
-    const { rtlSideBar } = useProSidebar();
+export default function Panel({page}) {
+    const {collapseSidebar, toggleSidebar, collapsed, toggled, broken, rtl} =
+        useProSidebar();
+
+    const toggle = () => {
+        toggleSidebar();
+        if (toggled) {
+            console.log(true);
+            collapseSidebar();
+        } else {
+            console.log(false);
+            collapseSidebar();
+        }
+    };
+
     return (
+        <div id="app" style={({height: "100vh"}, {display: "flex", flexDirection: "row"})}>
+            <Helmet>
+                <meta charSet="utf-8"/>
+                <title>داناک | پنل مدیریت</title>
+            </Helmet>
+            <Box id={'panelbox'}>
+                <AppBar sx={{background: '#DCEDC8'}} position="static">
+                    <Toolbar>
+                        <Box sx={{flexGrow: 0}}>
+                            <Tooltip title="Open settings">
+                                <IconButton sx={{p: 0}}>
+                                    <Avatar alt="Remy Sharp" src={require('../../assets/icons/profile/profile.png')}/>
+                                </IconButton>
+                            </Tooltip>
+                            <Menu sx={{mt: '45px'}} id="menu-appbar"
+                                  anchorOrigin={{vertical: 'top', horizontal: 'right',}} keepMounted
+                                  transformOrigin={{vertical: 'top', horizontal: 'right',}}>
+                            </Menu>
+                        </Box>
+                        <Typography id={'apptitle'} variant="h6" component="div" sx={{flexGrow: 1}}>
+                            {sessionStorage.getItem("firstName") + ' ' + sessionStorage.getItem("lastName")} | پنل مدیریت کاربری
+                        </Typography>
 
-            <>
-                <Helmet>
-                    <meta charSet="utf-8"/>
-                    <title>داناک | پنل مدیریت</title>
-                </Helmet>
-                <Sidebar id="sidebar" rtl={true}>
-                    <Menu id={'sidebarcontents'}>
-                        <SubMenu label="فعالیت های کودکان">
-                            <MenuItem component={<Link to="/desktop" />}>جدول  <i className="fa fa-envelope" aria-hidden="true"/>   </MenuItem>
-                            <MenuItem component={<Link to="/mobile" />}><i className="fa fa-envelope" aria-hidden="true"/> کارت </MenuItem>
+                    </Toolbar>
+                </AppBar>
+            </Box>
+            <Sidebar id="sidebar" breakPoint="sm" transitionDuration={800} rtl={true}>
+                {!broken && (
+                    <Menu>
+                        <MenuItem icon={<MenuOutlinedIcon/>} onClick={() => {
+                            collapseSidebar();
+                        }} style={{textAlign: "center"}}>
+                            {" "}
+                        </MenuItem>
+
+                        <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
+                        <SubMenu icon={<TocIcon/>} label="فعالیت های کودکان">
+                            <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
+                            <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
                         </SubMenu>
-
                     </Menu>
-                </Sidebar>
-                <main id={'content'}>
-                    <Routes>
-                        <Route path="/desktop" element={<TableView/>}/>
-                        <Route path="/mobile" element={<CardView/>}/>
-                    </Routes>
-                </main>
-            </>
-    )
+                )}
+            </Sidebar>
+            <main id={'content'}>
+                {page}
+            </main>
+        </div>
+    );
 }

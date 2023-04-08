@@ -14,7 +14,7 @@ export default function CardView(props) {
     }, [])
 
     function refreshProjectList() {
-        axios.get('http://danakapp.org:8080/api/all-activities-by-user')
+        axios.get(process.env.REACT_APP_API_URL + '/api/all-activities-by-user')
             .then(res => setUserList(res.data))
             .catch(err => console.log(err))
     }
@@ -39,7 +39,6 @@ export default function CardView(props) {
                 <br/>
                 <br/>
                 <br/>
-                <a href="/desktop">Switch to desktop view</a>
             </div>
         </>
     )

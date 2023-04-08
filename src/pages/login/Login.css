@@ -230,10 +230,6 @@ iframe {
 .login100-pic {
     width: 316px;
 }
-.login100-pic:hover {
-    will-change: transform;
-    transform: perspective(300px) rotateX(0deg) rotateY(0deg);
-}
 
 .login100-pic img {
     max-width: 100%;

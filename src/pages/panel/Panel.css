@@ -5,11 +5,22 @@
     padding-right: 250px ;
     display: flex;
     box-sizing: border-box;
-    min-width: 0px;
-    min-height: 0px;
+    min-width: 0;
+    min-height: 0;
     flex-direction: column;
+    top: 50px;
+    z-index: 1;
 }
-
+#apptitle{
+    font-family:"irsans", Helvetica, Arial, sans-serif;
+    color: #757575;
+}
+#panelbox{
+    z-index: 11;
+    position: fixed;
+    width: 100%;
+    max-height: 50px;
+}
 #sidebar {
     z-index: 11;
     position: fixed;
@@ -20,9 +31,9 @@
     min-height: 0px;
     right: 0;
     flex-direction: column;
-    width: 17em !important;
-    background-color: #a9a9a9;
-    outline: 1px solid #708090;
+    color: #757575;
+    /*width: 17em !important;*/
+    background: #689F38
 }
 #sidebarcontents {
     padding: 5px 0px 5px 0px;
