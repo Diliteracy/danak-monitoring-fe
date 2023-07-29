@@ -84,7 +84,13 @@ export default function TableView(props) {
         })
             .then((res) => {
                 setUserList(res.data.content);
-                setTotalPages(res.data.totalPages);
+                if (res.data.content.length < pageSize && !searchQuery) {
+                    setTotalPages(1);
+                } else {
+// Calculate the total pages based on the number of items
+// and the page size, and make sure it's at least 1
+                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
+                }
             })
             .catch((err) => console.log(err));
     }
@@ -173,14 +179,15 @@ export default function TableView(props) {
                 }
                 </tbody>
             </Table>
-            <Pagination id={'pagination'} size="lg">
-                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
-                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
-                {pageItems}
-                <Pagination.Next disabled={currentPage === totalPages}
-                                 onClick={() => handlePageChange(currentPage + 1)}/>
-                <Pagination.Last disabled={currentPage === totalPages} onClick={() => handlePageChange(totalPages)}/>
-            </Pagination>
+            {totalPages > 1 && (
+                <Pagination id={'pagination'} size="lg">
+                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)} />
+                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)} />
+                    {pageItems}
+                    <Pagination.Next disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)} />
+                    <Pagination.Last disabled={currentPage === totalPages} onClick={() => handlePageChange(totalPages)} />
+                </Pagination>
+            )}
         </>
 
     )
