@@ -4,8 +4,7 @@ WORKDIR /usr/src/app
 
 COPY package*.json ./
 
-RUN npm install react-tilt
-RUN npm install
+RUN npm install --save --legacy-peer-deps  react-tilt
 RUN npm ci --save --legacy-peer-deps  react-tilt
 
 COPY . .
