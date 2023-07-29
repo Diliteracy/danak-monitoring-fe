@@ -2,15 +2,61 @@ import {useEffect, useState} from 'react';
 import Table from 'react-bootstrap/Table';
 import axios from "axios";
 import './TableView.css'
+import Pagination from 'react-bootstrap/Pagination';
+import {MDBCol, MDBIcon} from "mdbreact";
 
 export default function TableView(props) {
 
 
     const [userList, setUserList] = useState([])
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalPages, setTotalPages] = useState(0);
+    const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
         refreshProjectList();
-    }, [])
+    }, [currentPage, searchQuery]);
+
+    function handlePageChange(pageNumber) {
+        setCurrentPage(pageNumber);
+    }
+
+    const pageItems = [];
+
+    // Add the first page item
+    pageItems.push(
+        <Pagination.Item key={1} active={currentPage === 1} onClick={() => handlePageChange(1)}>
+            {1}
+        </Pagination.Item>
+    );
+
+    // Add the previous ellipsis if necessary
+    if (currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="prev-ellipsis"/>);
+    }
+
+    // Add the pages between the first and last pages
+    for (let page = Math.max(2, currentPage - 2); page <= Math.min(totalPages - 1, currentPage + 2); page++) {
+        pageItems.push(
+            <Pagination.Item key={page} active={currentPage === page} onClick={() => handlePageChange(page)}>
+                {page}
+            </Pagination.Item>
+        );
+    }
+
+    // Add the next ellipsis if necessary
+    if (totalPages - currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="next-ellipsis"/>);
+    }
+
+    // Add the last page item
+    pageItems.push(
+        <Pagination.Item key={totalPages} active={currentPage === totalPages}
+                         onClick={() => handlePageChange(totalPages)}>
+            {totalPages}
+        </Pagination.Item>
+    );
 
     function processColumns(users) {
         let columns = new Map();
@@ -33,10 +79,23 @@ export default function TableView(props) {
     function refreshProjectList() {
         axios({
             method: 'get',
-            url: process.env.REACT_APP_API_URL + '/api/all-activities-by-user',
-            headers: {Authorization: 'Bearer ' + sessionStorage.getItem('TOKEN')},
-        }).then(res => setUserList(res.data))
-            .catch(err => console.log(err))
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${pageSize}&sort=ua.id,desc&search=${searchQuery}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                setUserList(res.data.content);
+                setTotalPages(res.data.totalPages);
+            })
+            .catch((err) => console.log(err));
+    }
+
+    function handleSearchChange(event) {
+        setSearchQuery(event.target.value);
+    }
+
+    function handleSearchSubmit(event) {
+        event.preventDefault();
+        setCurrentPage(1);
     }
 
     const listNameArray = Array.from(processColumns(userList));
@@ -44,6 +103,7 @@ export default function TableView(props) {
     function produceFlatDataForTable(listNameArray, users) {
         return users.map(user => {
             return {
+                tuId: user.tabletUserId,
                 firstName: user.firstName,
                 lastName: user.lastName,
                 androidId: user.tabletName,
@@ -61,6 +121,26 @@ export default function TableView(props) {
 
     return (
         <>
+            <div>
+                <MDBCol md="6">
+                        <div className="input-group md-form form-sm form-1 pl-0">
+                            <div className="input-group-prepend">
+                               <span className="input-group-text purple lighten-3" id="basic-text1">
+                                 <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
+                               </span>
+                            </div>
+                            <input
+                                className="form-control my-0 py-1"
+                                type="text"
+                                placeholder="جست و جو در نام، نام خانوادگی و تبلت"
+                                aria-label="Search"
+                                value={searchQuery}
+                                onChange={handleSearchChange}
+                                onSubmit={handleSearchSubmit}
+                            />
+                        </div>
+                </MDBCol>
+            </div>
             <Table id={'tablecontent'} striped bordered hover>
                 <thead>
                 <tr>
@@ -87,12 +167,20 @@ export default function TableView(props) {
                             <td>{row.lastName}</td>
                             <td>{row.firstName}</td>
                             <td>{row.androidId}</td>
-                            <td>{idx + 1}</td>
+                            <td>{row.tuId}</td>
                         </tr>
                     ))
                 }
                 </tbody>
             </Table>
+            <Pagination id={'pagination'} size="lg">
+                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                {pageItems}
+                <Pagination.Next disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                <Pagination.Last disabled={currentPage === totalPages} onClick={() => handlePageChange(totalPages)}/>
+            </Pagination>
         </>
 
     )

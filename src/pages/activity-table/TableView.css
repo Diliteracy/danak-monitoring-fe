@@ -1,4 +1,8 @@
-#tablecontent {
+tablecontent {
     width: 90% !important;
-    margin: 50px;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+pagination {
+    width: 90% !important;
 }
