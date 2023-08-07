@@ -136,7 +136,7 @@ export default function TableView(props) {
                 let csvData = '';
                 // Add column headers
                 csvData += listNameArray.map(
-                    ([key, value]) => value.displayListName + '(' + value.total+ ')'
+                    ([key, value]) => value.displayListName + '(' + value.total + ')'
                 ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
                 // Add data rows
                 data.forEach((row) => {
@@ -157,11 +157,10 @@ export default function TableView(props) {
             <div>
                 <MDBCol md="6">
                     <div className="input-group md-form form-sm form-1 pl-0">
-                        <div className="input-group-prepend">
-                               <span className="input-group-text purple lighten-3" id="basic-text1">
+
+                        <span className="input-group-text purple lighten-3" id="basic-text1">
                                  <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
-                               </span>
-                        </div>
+                        </span>
                         <input
                             className="form-control my-0 py-1"
                             type="text"
@@ -170,9 +169,13 @@ export default function TableView(props) {
                             value={searchQuery}
                             onChange={handleSearchChange}
                             onSubmit={handleSearchSubmit}
-                        />
+                        /><MDBIcon far icon="file-excel" />
+                        <button className="btn btn-primary" onClick={exportToExcel}>
+                            💾 خروجی اکسل
+                        </button>
                     </div>
                 </MDBCol>
+
             </div>
             <Table id="tablecontent" striped bordered hover ref={tableRef}>
                 <thead>
@@ -217,9 +220,6 @@ export default function TableView(props) {
                                      onClick={() => handlePageChange(totalPages)}/>
                 </Pagination>
             )}
-            <button className="btn btn-primary" onClick={exportToExcel}>
-                Export to Excel
-            </button>
         </>
 
     )
