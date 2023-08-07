@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import Table from 'react-bootstrap/Table';
 import axios from "axios";
 import './TableView.css'
@@ -13,7 +13,7 @@ export default function TableView(props) {
     const [pageSize, setPageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
-
+    const tableRef = useRef(null);
     useEffect(() => {
         refreshProjectList();
     }, [currentPage, searchQuery]);
@@ -125,29 +125,56 @@ export default function TableView(props) {
         });
     }
 
+    function exportToExcel() {
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                const data = produceFlatDataForTable(listNameArray, res.data.content);
+                let csvData = '';
+                // Add column headers
+                csvData += listNameArray.map(
+                    ([key, value]) => value.displayListName + '(' + value.total+ ')'
+                ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
+                // Add data rows
+                data.forEach((row) => {
+                    csvData += row.columns.join(',') + `,${row.lastName},${row.firstName},${row.androidId},${row.tuId}\n`;
+                });
+                const blob = new Blob([csvData], {type: 'text/csv;charset=utf-8;'});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'user_data.csv');
+                link.click();
+            })
+            .catch((err) => console.log(err));
+    }
+
     return (
         <>
             <div>
                 <MDBCol md="6">
-                        <div className="input-group md-form form-sm form-1 pl-0">
-                            <div className="input-group-prepend">
+                    <div className="input-group md-form form-sm form-1 pl-0">
+                        <div className="input-group-prepend">
                                <span className="input-group-text purple lighten-3" id="basic-text1">
                                  <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
                                </span>
-                            </div>
-                            <input
-                                className="form-control my-0 py-1"
-                                type="text"
-                                placeholder="جست و جو در نام، نام خانوادگی و تبلت"
-                                aria-label="Search"
-                                value={searchQuery}
-                                onChange={handleSearchChange}
-                                onSubmit={handleSearchSubmit}
-                            />
                         </div>
+                        <input
+                            className="form-control my-0 py-1"
+                            type="text"
+                            placeholder="جست و جو در نام، نام خانوادگی و تبلت"
+                            aria-label="Search"
+                            value={searchQuery}
+                            onChange={handleSearchChange}
+                            onSubmit={handleSearchSubmit}
+                        />
+                    </div>
                 </MDBCol>
             </div>
-            <Table id={'tablecontent'} striped bordered hover>
+            <Table id="tablecontent" striped bordered hover ref={tableRef}>
                 <thead>
                 <tr>
                     {
@@ -181,13 +208,18 @@ export default function TableView(props) {
             </Table>
             {totalPages > 1 && (
                 <Pagination id={'pagination'} size="lg">
-                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)} />
-                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)} />
+                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
                     {pageItems}
-                    <Pagination.Next disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)} />
-                    <Pagination.Last disabled={currentPage === totalPages} onClick={() => handlePageChange(totalPages)} />
+                    <Pagination.Next disabled={currentPage === totalPages}
+                                     onClick={() => handlePageChange(currentPage + 1)}/>
+                    <Pagination.Last disabled={currentPage === totalPages}
+                                     onClick={() => handlePageChange(totalPages)}/>
                 </Pagination>
             )}
+            <button className="btn btn-primary" onClick={exportToExcel}>
+                Export to Excel
+            </button>
         </>
 
     )
