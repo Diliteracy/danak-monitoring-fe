@@ -8,6 +8,7 @@ import Panel from "./pages/panel/Panel";
 import {useEffect} from "react";
 import PrivateRoute from "./lib/AuthenticatedRoute";
 import Logout from "./pages/logout/Logout";
+import DownloadView from "./pages/download/DownloadView";
 function App() {
 
     useEffect(() => {
@@ -24,6 +25,7 @@ function App() {
                 <Route path="/desktop" element={<PrivateRoute><Panel page={<TableView/>}/></PrivateRoute>}/>
                 <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
                 <Route path="/logout" element={<Logout/>}/>
+                <Route path="/download" element={<DownloadView/>}/>
             </Routes>
 
         </div>
