@@ -10,7 +10,7 @@ export default function TableView(props) {
 
     const [userList, setUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [pageSize, setPageSize] = useState(100);
     const [totalPages, setTotalPages] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
     const tableRef = useRef(null);
