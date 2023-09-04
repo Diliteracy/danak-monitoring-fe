@@ -107,6 +107,14 @@ export default function TableView(props) {
     const listNameArray = Array.from(processColumns(userList));
 
     function produceFlatDataForTable(listNameArray, users) {
+        // Function to filter activities based on listName
+        function filterActivities(activity, listName) {
+            // Check if the activity's listName ends with '.xml'
+            // If it does, compare the sliced listName; otherwise, compare directly
+            return activity.listName.endsWith('.xml')
+                ? activity.listName.slice(0, -4) === listName[0]
+                : activity.listName === listName[0];
+        }
         return users.map(user => {
             return {
                 tuId: user.tabletUserId,
@@ -114,11 +122,10 @@ export default function TableView(props) {
                 lastName: user.lastName,
                 androidId: user.tabletName,
                 columns: listNameArray.map(listName => {
-                    let hits = user.userActivities
-                        .find(activity => activity.listName.endsWith('.xml') ? activity.listName.slice(0, -4) === listName[0] : activity.listName === listName[0]);
-
-                    if (!hits || hits.isEmpty) return 0
-                    else return hits.completes
+                    let hits = user.userActivities.filter(activity => filterActivities(activity, listName));
+                    if (hits.length === 0) return 0;
+                    // Find the item with the greatest 'completes' value
+                    return Math.max(...hits.map(hit => hit.completes));
                 })
 
             }
