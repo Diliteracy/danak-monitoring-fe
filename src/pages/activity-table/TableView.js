@@ -158,11 +158,17 @@ export default function TableView(props) {
             })
             .catch((err) => console.log(err));
     }
+    function findDonors(): boolean {
+        let authorities = sessionStorage.getItem('authorities');
+        if (authorities == null) return false;
+        return authorities.includes('ROLE_DONOR');
+    }
+    const shouldShowItems = !findDonors();
 
     return (
         <>
             <div>
-                <MDBCol md="6">
+                {shouldShowItems && <MDBCol md="6">
                     <div className="input-group md-form form-sm form-1 pl-0">
 
                         <span className="input-group-text purple lighten-3" id="basic-text1">
@@ -181,7 +187,7 @@ export default function TableView(props) {
                             💾 خروجی اکسل
                         </button>
                     </div>
-                </MDBCol>
+                </MDBCol>}
 
             </div>
             <Table id="tablecontent" striped bordered hover ref={tableRef}>

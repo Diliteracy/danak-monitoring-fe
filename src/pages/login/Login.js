@@ -60,11 +60,14 @@ export default function Login(props) {
             headers: {
                 Authorization: 'Bearer ' + token
             }
-        }).then(res => storeAccount(res.data))
+        }).then(res => {
+            storeAccount(res.data)
+            AuthenticationService.storeToken(token)
+            const {redirectTo} = queryString.parse(location.search);
+            navigate(redirectTo == null ? "/desktop" : redirectTo);
+        })
             .catch(err => console.log("there was error with getting profile", err));
-        AuthenticationService.storeToken(token)
-        const {redirectTo} = queryString.parse(location.search);
-        navigate(redirectTo == null ? "/desktop" : redirectTo);
+
     }
 
     function storeAccount(profile) {
