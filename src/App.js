@@ -10,6 +10,8 @@ import PrivateRoute from "./lib/AuthenticatedRoute";
 import Logout from "./pages/logout/Logout";
 import DownloadView from "./pages/download/DownloadView";
 import ManualView from "./pages/manual/Manual";
+import DonorAdd from "./pages/donor-add/DonorAdd";
+import DonorList from "./pages/donor-list/DonorList";
 function App() {
 
     useEffect(() => {
@@ -28,6 +30,8 @@ function App() {
                 <Route path="/logout" element={<Logout/>}/>
                 <Route path="/download" element={<DownloadView/>}/>
                 <Route path="/manual" element={<ManualView/>}/>
+                <Route path="/add-donor" element={<PrivateRoute><Panel page={<DonorAdd/>}/></PrivateRoute>}/>
+                <Route path="/list-donor" element={<PrivateRoute><Panel page={<DonorList/>}/></PrivateRoute>}/>
             </Routes>
 
         </div>

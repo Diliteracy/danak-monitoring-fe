@@ -5,6 +5,9 @@ import TocIcon from '@mui/icons-material/Toc';
 import TableViewIcon from '@mui/icons-material/TableView';
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SummarizeIcon from '@mui/icons-material/Summarize';
+import GroupAddIcon from '@mui/icons-material/GroupAdd';
+import PeopleIcon from '@mui/icons-material/People';
+import RecentActorsIcon from '@mui/icons-material/RecentActors';
 import './Panel.css'
 import {Helmet} from "react-helmet";
 import {Link} from 'react-router-dom';
@@ -23,10 +26,8 @@ export default function Panel({page}) {
     const toggle = () => {
         toggleSidebar();
         if (toggled) {
-            console.log(true);
             collapseSidebar();
         } else {
-            console.log(false);
             collapseSidebar();
         }
     };
@@ -77,6 +78,10 @@ export default function Panel({page}) {
                         <SubMenu icon={<TocIcon/>} label="فعالیت های کودکان">
                             <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
                             <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
+                        </SubMenu>
+                        <SubMenu icon={<PeopleIcon/>} label="اهداءکنندگان">
+                            <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>
+                            <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-donor"/>}>مشاهده لیست</MenuItem>
                         </SubMenu>
                         <MenuItem icon={<ExitToApp/>} component={<Link to="/logout"/>}>خروج از حساب</MenuItem>
                     </Menu>

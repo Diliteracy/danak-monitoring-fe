@@ -1,0 +1,6 @@
+.body{
+    -webkit-rtl-ordering: revert;
+}
+#outlined-basic{
+    width: 90% !important;
+}
