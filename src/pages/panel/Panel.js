@@ -32,12 +32,16 @@ export default function Panel({page}) {
         }
     };
 
+    function findDonors():boolean {
+        let authorities = sessionStorage.getItem('authorities');
+        return authorities.includes('ROLE_DONOR');
+    }
     function getBarName() {
         let firstName = sessionStorage.getItem("firstName");
         if (!firstName) return "";
         return firstName + ' ' + sessionStorage.getItem("lastName") + ' | ';
     }
-
+    const shouldShowItems = findDonors();
     return (
         <div id="app" style={({height: "100vh"}, {display: "flex", flexDirection: "row"})}>
             <Helmet>
@@ -77,7 +81,7 @@ export default function Panel({page}) {
                         <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
                         <SubMenu icon={<TocIcon/>} label="فعالیت های کودکان">
                             <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
-                            <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>
+                            {shouldShowItems && <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>}
                         </SubMenu>
                         <SubMenu icon={<PeopleIcon/>} label="اهداءکنندگان">
                             <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>

@@ -129,6 +129,8 @@ export default function DonorAdd(props) {
             return "مشکلی از سمت سرور پیش آمده!";
         else if (status === 502)
             return "ارتباط با سرور برقرار نشد!";
+        else if (status === 400)
+            return "چنین ایمیلی قبلا ثبت شده!";
         return "مشکلی در ثبت پیش آمد!";
     }
 
