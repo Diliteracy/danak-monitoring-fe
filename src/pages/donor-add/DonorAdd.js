@@ -139,12 +139,12 @@ export default function DonorAdd(props) {
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidName}>
                 <InputLabel htmlFor="my-input">نام</InputLabel>
                 <Input id="my-input" onInput={e => setName(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام اهدا کننده</FormHelperText>
+                <FormHelperText id="my-helper-text">نام مدیر مرکز</FormHelperText>
             </FormControl>
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidFamilyName}>
                 <InputLabel htmlFor="my-input">نام خانوادگی</InputLabel>
                 <Input id="my-input" onInput={e => setFamilyName(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام خانوادگی اهدا کننده</FormHelperText>
+                <FormHelperText id="my-helper-text">نام خانوادگی مدیر مرکز</FormHelperText>
             </FormControl>
             <br/>
             <FormControl sx={{m: 1, width: '20%'}} variant="standard" error={!isValidPassword}>
@@ -207,19 +207,19 @@ export default function DonorAdd(props) {
                 <InputLabel htmlFor="my-input">کشور</InputLabel>
                 <Input id="my-input" onInput={e => setCountry(e.target.value)}
                        aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">کشور اهدا کننده</FormHelperText>
+                <FormHelperText id="my-helper-text">کشور مدیر مرکز</FormHelperText>
             </FormControl>
 
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCity}>
                 <InputLabel htmlFor="my-input">شهر</InputLabel>
                 <Input id="my-input" onInput={e => setCity(e.target.value)}
                        aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">شهر اهدا کننده</FormHelperText>
+                <FormHelperText id="my-helper-text">شهر مدیر مرکز</FormHelperText>
             </FormControl>
             <br/>
             <br/>
             <Button onClick={handleClick} variant="contained">
-                ثبت اهدا کننده
+                ثبت مدیر مرکز
             </Button>
         </Box>
         <Snackbar

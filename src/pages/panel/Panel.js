@@ -87,7 +87,7 @@ export default function Panel({page}) {
                             {shouldShowItems &&
                                 <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>}
                         </SubMenu>
-                        {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="اهداءکنندگان">
+                        {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="مدیر مرکز">
                             <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>
                             <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-donor"/>}>مشاهده
                                 لیست</MenuItem>
