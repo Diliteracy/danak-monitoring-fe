@@ -161,27 +161,27 @@ export default function TableView(props) {
             })
             .catch((err) => console.log(err));
     }
-    function exportToExcel() {
-        axios({
-            method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
-            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
-        })
-            .then((res) => {
-                const data = produceFlatDataForTable(listNameArray, res.data.content);
-                const headers = listNameArray.map(
-                    ([key, value]) => value.displayListName + '(' + value.total + ')'
-                ).concat(['نام خانوادگی', 'نام', 'androidId', 'شماره کاربری']);
-                const rows = data.map((row) => {
-                    return row.columns.concat([row.lastName, row.firstName, row.androidId, row.tuId]);
-                });
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-                XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-                XLSX.writeFile(wb, 'user_data.xlsx');
-            })
-            .catch((err) => console.log(err));
-    }
+    // function exportToExcel() {
+    //     axios({
+    //         method: 'get',
+    //         url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
+    //         headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+    //     })
+    //         .then((res) => {
+    //             const data = produceFlatDataForTable(listNameArray, res.data.content);
+    //             const headers = listNameArray.map(
+    //                 ([key, value]) => value.displayListName + '(' + value.total + ')'
+    //             ).concat(['نام خانوادگی', 'نام', 'androidId', 'شماره کاربری']);
+    //             const rows = data.map((row) => {
+    //                 return row.columns.concat([row.lastName, row.firstName, row.androidId, row.tuId]);
+    //             });
+    //             const wb = XLSX.utils.book_new();
+    //             const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    //             XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    //             XLSX.writeFile(wb, 'user_data.xlsx');
+    //         })
+    //         .catch((err) => console.log(err));
+    // }
 
     function findDonors(): boolean {
         let authorities = sessionStorage.getItem('authorities');
