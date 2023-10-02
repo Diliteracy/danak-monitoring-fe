@@ -4,7 +4,7 @@ import axios from "axios";
 import './TableView.css'
 import Pagination from 'react-bootstrap/Pagination';
 import {MDBCol, MDBIcon} from "mdbreact";
-import XLSX from 'xlsx';
+// import XLSX from 'xlsx';
 
 export default function TableView(props) {
 
@@ -134,33 +134,33 @@ export default function TableView(props) {
         });
     }
 
-    //
-    // function exportToExcel() {
-    //     axios({
-    //         method: 'get',
-    //         url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
-    //         headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
-    //     })
-    //         .then((res) => {
-    //             const data = produceFlatDataForTable(listNameArray, res.data.content);
-    //             let csvData = '';
-    //             // Add column headers
-    //             csvData += listNameArray.map(
-    //                 ([key, value]) => value.displayListName + '(' + value.total + ')'
-    //             ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
-    //             // Add data rows
-    //             data.forEach((row) => {
-    //                 csvData += row.columns.join(',') + `,${row.lastName},${row.firstName},${row.androidId},${row.tuId}\n`;
-    //             });
-    //             const blob = new Blob([csvData], {type: 'text/csv;charset=utf-8;'});
-    //             const url = URL.createObjectURL(blob);
-    //             const link = document.createElement('a');
-    //             link.href = url;
-    //             link.setAttribute('download', 'user_data.csv');
-    //             link.click();
-    //         })
-    //         .catch((err) => console.log(err));
-    // }
+
+    function exportToExcel() {
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                const data = produceFlatDataForTable(listNameArray, res.data.content);
+                let csvData = '';
+                // Add column headers
+                csvData += listNameArray.map(
+                    ([key, value]) => value.displayListName + '(' + value.total + ')'
+                ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
+                // Add data rows
+                data.forEach((row) => {
+                    csvData += row.columns.join(',') + `,${row.lastName},${row.firstName},${row.androidId},${row.tuId}\n`;
+                });
+                const blob = new Blob([csvData], {type: 'text/csv;charset=utf-8;'});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'user_data.csv');
+                link.click();
+            })
+            .catch((err) => console.log(err));
+    }
     function exportToExcel() {
         axios({
             method: 'get',
