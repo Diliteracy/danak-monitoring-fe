@@ -4,6 +4,7 @@ import axios from "axios";
 import './TableView.css'
 import Pagination from 'react-bootstrap/Pagination';
 import {MDBCol, MDBIcon} from "mdbreact";
+import XLSX from 'xlsx';
 
 export default function TableView(props) {
 
@@ -115,6 +116,7 @@ export default function TableView(props) {
                 ? activity.listName.slice(0, -4) === listName[0]
                 : activity.listName === listName[0];
         }
+
         return users.map(user => {
             return {
                 tuId: user.tabletUserId,
@@ -132,37 +134,61 @@ export default function TableView(props) {
         });
     }
 
+    //
+    // function exportToExcel() {
+    //     axios({
+    //         method: 'get',
+    //         url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
+    //         headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+    //     })
+    //         .then((res) => {
+    //             const data = produceFlatDataForTable(listNameArray, res.data.content);
+    //             let csvData = '';
+    //             // Add column headers
+    //             csvData += listNameArray.map(
+    //                 ([key, value]) => value.displayListName + '(' + value.total + ')'
+    //             ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
+    //             // Add data rows
+    //             data.forEach((row) => {
+    //                 csvData += row.columns.join(',') + `,${row.lastName},${row.firstName},${row.androidId},${row.tuId}\n`;
+    //             });
+    //             const blob = new Blob([csvData], {type: 'text/csv;charset=utf-8;'});
+    //             const url = URL.createObjectURL(blob);
+    //             const link = document.createElement('a');
+    //             link.href = url;
+    //             link.setAttribute('download', 'user_data.csv');
+    //             link.click();
+    //         })
+    //         .catch((err) => console.log(err));
+    // }
     function exportToExcel() {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}`,
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?search=${searchQuery}&page=0&size=99999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
                 const data = produceFlatDataForTable(listNameArray, res.data.content);
-                let csvData = '';
-                // Add column headers
-                csvData += listNameArray.map(
+                const headers = listNameArray.map(
                     ([key, value]) => value.displayListName + '(' + value.total + ')'
-                ).join(',') + ',نام خانوادگی,نام,androidId,شماره کاربری\n';
-                // Add data rows
-                data.forEach((row) => {
-                    csvData += row.columns.join(',') + `,${row.lastName},${row.firstName},${row.androidId},${row.tuId}\n`;
+                ).concat(['نام خانوادگی', 'نام', 'androidId', 'شماره کاربری']);
+                const rows = data.map((row) => {
+                    return row.columns.concat([row.lastName, row.firstName, row.androidId, row.tuId]);
                 });
-                const blob = new Blob([csvData], {type: 'text/csv;charset=utf-8;'});
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.setAttribute('download', 'user_data.csv');
-                link.click();
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+                XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+                XLSX.writeFile(wb, 'user_data.xlsx');
             })
             .catch((err) => console.log(err));
     }
+
     function findDonors(): boolean {
         let authorities = sessionStorage.getItem('authorities');
         if (authorities == null) return false;
         return authorities.includes('ROLE_DONOR');
     }
+
     const shouldShowItems = !findDonors();
 
     return (
@@ -182,7 +208,7 @@ export default function TableView(props) {
                             value={searchQuery}
                             onChange={handleSearchChange}
                             onSubmit={handleSearchSubmit}
-                        /><MDBIcon far icon="file-excel" />
+                        /><MDBIcon far icon="file-excel"/>
                         <button className="btn btn-primary" onClick={exportToExcel}>
                             💾 خروجی اکسل
                         </button>
