@@ -57,7 +57,6 @@ export default function DonorList(props) {
             data: JSON.stringify(updatedUser),
         })
             .then((res) => {
-                console.log(res)
                 setState({
                     open: true,
                     alertMessage: getAlertMessage(res.status),
@@ -72,7 +71,6 @@ export default function DonorList(props) {
                 setEditingIndex(-1);
             })
             .catch((error) => {
-                console.log(error)
                 setState({
                     open: true,
                     alertMessage: getAlertMessage(error.response.status),

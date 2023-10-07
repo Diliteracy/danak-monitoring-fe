@@ -12,6 +12,8 @@ import DownloadView from "./pages/download/DownloadView";
 import ManualView from "./pages/manual/Manual";
 import DonorAdd from "./pages/donor-add/DonorAdd";
 import DonorList from "./pages/donor-list/DonorList";
+import Tablets from "./pages/tablets/Tablets";
+import TabletUsers from "./pages/tablet-users/TabletUsers";
 function App() {
 
     useEffect(() => {
@@ -32,6 +34,8 @@ function App() {
                 <Route path="/manual" element={<ManualView/>}/>
                 <Route path="/add-donor" element={<PrivateRoute><Panel page={<DonorAdd/>}/></PrivateRoute>}/>
                 <Route path="/list-donor" element={<PrivateRoute><Panel page={<DonorList/>}/></PrivateRoute>}/>
+                <Route path="/tablet-users" element={<PrivateRoute><Panel page={<TabletUsers/>}/></PrivateRoute>}/>
+                <Route path="/tablets" element={<PrivateRoute><Panel page={<Tablets/>}/></PrivateRoute>}/>
             </Routes>
 
         </div>

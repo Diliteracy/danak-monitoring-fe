@@ -18,7 +18,8 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
-
+import RememberMeIcon from '@mui/icons-material/RememberMe';
+import TabletIcon from '@mui/icons-material/Tablet';
 export default function Panel({page}) {
     const {collapseSidebar, toggleSidebar, collapsed, toggled, broken, rtl} =
         useProSidebar();
@@ -87,11 +88,13 @@ export default function Panel({page}) {
                             {shouldShowItems &&
                                 <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>}
                         </SubMenu>
-                        {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="مدیر مرکز">
+                        {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="مدیران مرکز">
                             <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>
                             <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-donor"/>}>مشاهده
                                 لیست</MenuItem>
                         </SubMenu>}
+                        <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>
+                        <MenuItem icon={<TabletIcon/>} component={<Link to="/tablets"/>}>تبلت ها</MenuItem>
                         <MenuItem icon={<ExitToApp/>} component={<Link to="/logout"/>}>خروج از حساب</MenuItem>
                     </Menu>
                 )}

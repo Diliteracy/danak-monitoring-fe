@@ -1,0 +1,114 @@
+import axios from "axios";
+import React, {useEffect, useState} from "react";
+import Table from "react-bootstrap/Table";
+import Pagination from "react-bootstrap/Pagination";
+export default function Tablets(props) {
+    const [tabletList, setTabletList] = useState([])
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalPages, setTotalPages] = useState(0);
+
+    useEffect(() => {
+        getTabletLists();
+    }, [currentPage]); // Fetch the data when the component mounts
+
+    ///////////////
+    function handlePageChange(pageNumber) {
+        setCurrentPage(pageNumber);
+    }
+
+    const pageItems = [];
+
+    // Add the first page item
+    pageItems.push(
+        <Pagination.Item key={1} active={currentPage === 1} onClick={() => handlePageChange(1)}>
+            {1}
+        </Pagination.Item>
+    );
+
+    // Add the previous ellipsis if necessary
+    if (currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="prev-ellipsis"/>);
+    }
+
+    // Add the pages between the first and last pages
+    for (let page = Math.max(2, currentPage - 2); page <= Math.min(totalPages - 1, currentPage + 2); page++) {
+        pageItems.push(
+            <Pagination.Item key={page} active={currentPage === page} onClick={() => handlePageChange(page)}>
+                {page}
+            </Pagination.Item>
+        );
+    }
+
+    // Add the next ellipsis if necessary
+    if (totalPages - currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="next-ellipsis"/>);
+    }
+
+    // Add the last page item
+    pageItems.push(
+        <Pagination.Item key={totalPages} active={currentPage === totalPages}
+                         onClick={() => handlePageChange(totalPages)}>
+            {totalPages}
+        </Pagination.Item>
+    );
+    /////////////
+
+    function getTabletLists() {
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=0&size=10&sort=id,desc`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                setTabletList(res.data.content);
+                if (res.data.content.length < pageSize) {
+                    setTotalPages(1);
+                } else {
+// Calculate the total pages based on the number of items
+// and the page size, and make sure it's at least 1
+                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
+                }
+            })
+            .catch((err) => console.log(err));
+    }
+    return (<>
+        <Table id="tablecontent" striped bordered hover>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>شناسه</th>
+                <th>شماره سریال</th>
+                <th>مدل</th>
+                <th>تعداد کاربران ثبت شده</th>
+            </tr>
+            </thead>
+            <tbody>
+            {
+                tabletList.map((row, idx) => (
+                    <tr key={idx}>
+                        <td>{row.id}</td>
+                        <td>{row.name}</td>
+                        <td>{row.identifier}</td>
+                        <td>{row.model}</td>
+                        <td>{row.numberOfUsers}</td>
+                    </tr>
+                ))
+            }
+            </tbody>
+        </Table>
+        {totalPages > 1 && (
+            <Pagination id={'pagination'} size="lg">
+                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                {pageItems}
+                <Pagination.Next disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                <Pagination.Last disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(totalPages)}/>
+            </Pagination>
+        )}
+    </>);
+
+
+}
