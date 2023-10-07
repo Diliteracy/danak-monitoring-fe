@@ -2,7 +2,10 @@ import axios from "axios";
 import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
+import {useNavigate} from "react-router-dom";
+
 export default function Tablets(props) {
+    const navigate = useNavigate();
     const [tabletList, setTabletList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
@@ -52,12 +55,13 @@ export default function Tablets(props) {
             {totalPages}
         </Pagination.Item>
     );
+
     /////////////
 
     function getTabletLists() {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=0&size=10&sort=id,desc`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -72,6 +76,7 @@ export default function Tablets(props) {
             })
             .catch((err) => console.log(err));
     }
+
     return (<>
         <Table id="tablecontent" striped bordered hover>
             <thead>
@@ -86,7 +91,7 @@ export default function Tablets(props) {
             <tbody>
             {
                 tabletList.map((row, idx) => (
-                    <tr key={idx}>
+                    <tr key={idx} onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)}>
                         <td>{row.id}</td>
                         <td>{row.name}</td>
                         <td>{row.identifier}</td>

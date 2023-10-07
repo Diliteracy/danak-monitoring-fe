@@ -1,2 +1,153 @@
+import axios from "axios";
+import React, {useEffect, useState} from "react";
+import Table from "react-bootstrap/Table";
+import Pagination from "react-bootstrap/Pagination";
+import { useLocation } from 'react-router-dom';
+
 export default function TabletUsers(props) {
+    const location = useLocation();
+    const queryParams = new URLSearchParams(location.search);
+    const tabletId = queryParams.get('tabletId');
+
+    const [tabletUserList, setTabletUserList] = useState([])
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalPages, setTotalPages] = useState(0);
+
+    // const todayFa =
+
+    function getPersianDate(udate) {
+        const dateObject = new Date(udate);
+        return {
+            "day": getDateFormat(dateObject, {"day": "2-digit"}),
+            "month": getDateFormat(dateObject, {"month": "numeric"}),
+            "monthTitle": getDateFormat(dateObject, {"month": "long"}),
+            "year": getDateFormat(dateObject, {"year": "numeric"}),
+            "dayWeek": getDateFormat(dateObject, {"weekday": "long"}),
+            "hours": formatDigits(dateObject.getUTCHours()),
+            "minutes": formatDigits(dateObject.getUTCMinutes()),
+            "seconds": formatDigits(dateObject.getUTCSeconds())
+        };
+    }
+
+    function formatDigits(number) {
+        const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+        return String(number)
+            .padStart(2, '0')
+            .replace(/[0-9]/g, (digit) => digits[parseInt(digit)]);
+    }
+
+    function getDateFormat(uDate, option) {
+        return new Intl.DateTimeFormat('fa-IR', option).format(uDate);
+    }
+
+    useEffect(() => {
+        console.log(tabletId);
+        getTabletUsers(tabletId);
+    }, [currentPage]); // Fetch the data when the component mounts
+
+    ///////////////
+    function handlePageChange(pageNumber) {
+        setCurrentPage(pageNumber);
+    }
+
+    const pageItems = [];
+
+    // Add the first page item
+    pageItems.push(
+        <Pagination.Item key={1} active={currentPage === 1} onClick={() => handlePageChange(1)}>
+            {1}
+        </Pagination.Item>
+    );
+
+    // Add the previous ellipsis if necessary
+    if (currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="prev-ellipsis"/>);
+    }
+
+    // Add the pages between the first and last pages
+    for (let page = Math.max(2, currentPage - 2); page <= Math.min(totalPages - 1, currentPage + 2); page++) {
+        pageItems.push(
+            <Pagination.Item key={page} active={currentPage === page} onClick={() => handlePageChange(page)}>
+                {page}
+            </Pagination.Item>
+        );
+    }
+
+    // Add the next ellipsis if necessary
+    if (totalPages - currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="next-ellipsis"/>);
+    }
+
+    // Add the last page item
+    pageItems.push(
+        <Pagination.Item key={totalPages} active={currentPage === totalPages}
+                         onClick={() => handlePageChange(totalPages)}>
+            {totalPages}
+        </Pagination.Item>
+    );
+
+    /////////////
+
+    function getTabletUsers(tabletId) {
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                setTabletUserList(res.data.content);
+                if (res.data.content.length < pageSize) {
+                    setTotalPages(1);
+                } else {
+                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
+                }
+            })
+            .catch((err) => console.log(err));
+    }
+
+    return (<>
+        <Table id="tablecontent" striped bordered hover>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>نام</th>
+                <th>نام خانوادگی</th>
+                <th>تبلت</th>
+                <th>تاریخ ایجاد</th>
+                <th>زمان ایجاد</th>
+            </tr>
+            </thead>
+            <tbody>
+            {
+                tabletUserList.map((row, idx) => {
+                    let persianDate = getPersianDate(row.createTimeStamp);
+                    return (
+                        <tr key={idx}>
+                            <td>{row.id}</td>
+                            <td>{row.firstName}</td>
+                            <td>{row.lastName}</td>
+                            <td>{row.tablet.name}</td>
+                            <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
+                            <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
+                        </tr>
+                    );
+                })
+            }
+            </tbody>
+        </Table>
+        {totalPages > 1 && (
+            <Pagination id={'pagination'} size="lg">
+                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                {pageItems}
+                <Pagination.Next disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                <Pagination.Last disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(totalPages)}/>
+            </Pagination>
+        )}
+    </>);
+
+
 }
