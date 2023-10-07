@@ -1,0 +1,10 @@
+/* styles.css or your stylesheet */
+.history-button {
+    background-color: darkred !important;
+    color: white;
+    transition: background-color 0.3s ease !important;
+}
+
+.history-button:hover {
+    background-color: red !important;
+}

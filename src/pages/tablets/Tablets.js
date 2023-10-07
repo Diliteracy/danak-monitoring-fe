@@ -2,6 +2,7 @@ import axios from "axios";
 import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
+import Button from '@mui/material/Button';
 import {useNavigate} from "react-router-dom";
 
 export default function Tablets(props) {
@@ -77,6 +78,8 @@ export default function Tablets(props) {
             .catch((err) => console.log(err));
     }
 
+    let reduce = tabletList.reduce((sum, item) => sum + item.numberOfUsers, 0);
+    console.log(reduce===0)
     return (<>
         <Table id="tablecontent" striped bordered hover>
             <thead>
@@ -86,17 +89,19 @@ export default function Tablets(props) {
                 <th>شماره سریال</th>
                 <th>مدل</th>
                 <th>تعداد کاربران ثبت شده</th>
+                <th></th>
             </tr>
             </thead>
             <tbody>
             {
                 tabletList.map((row, idx) => (
-                    <tr key={idx} onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)}>
+                    <tr key={idx}>
                         <td>{row.id}</td>
                         <td>{row.name}</td>
                         <td>{row.identifier}</td>
                         <td>{row.model}</td>
                         <td>{row.numberOfUsers}</td>
+                        <td>{row.numberOfUsers>0 && <Button  onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)} variant="contained">مشاهده کاربران</Button>}</td>
                     </tr>
                 ))
             }

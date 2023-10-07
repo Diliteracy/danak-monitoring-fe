@@ -1,10 +1,14 @@
+import "./TabletUsers.css"
 import axios from "axios";
 import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
-import { useLocation } from 'react-router-dom';
+import {useLocation, useNavigate} from 'react-router-dom';
+import Button from "@mui/material/Button";
 
 export default function TabletUsers(props) {
+    const navigate = useNavigate();
+
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const tabletId = queryParams.get('tabletId');
@@ -116,6 +120,7 @@ export default function TabletUsers(props) {
                 <th>تبلت</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
+                <th></th>
             </tr>
             </thead>
             <tbody>
@@ -130,6 +135,9 @@ export default function TabletUsers(props) {
                             <td>{row.tablet.name}</td>
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
+                            <td><Button className="history-button" // Apply the custom CSS class
+                                        onClick={() => navigate(`/activity-progress?userId=${row.id}`)}
+                                        variant="contained">مشاهده سوابق</Button></td>
                         </tr>
                     );
                 })
