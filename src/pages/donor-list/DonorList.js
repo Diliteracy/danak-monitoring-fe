@@ -7,6 +7,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import Alert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
+import AlertUtil from "../../lib/AlertUtil";
 
 export default function DonorList(props) {
     const [userList, setUserList] = useState([])
@@ -59,7 +60,7 @@ export default function DonorList(props) {
             .then((res) => {
                 setState({
                     open: true,
-                    alertMessage: getAlertMessage(res.status),
+                    alertMessage: AlertUtil.getAlertMessage(res.status),
                     severity: 'success'
                 });
                 // Update the user's first name in the userList state if the server request is successful
@@ -73,23 +74,13 @@ export default function DonorList(props) {
             .catch((error) => {
                 setState({
                     open: true,
-                    alertMessage: getAlertMessage(error.response.status),
+                    alertMessage: AlertUtil.getAlertMessage(error.response.status),
                     severity: 'error'
                 });
             });
     };
 
-    function getAlertMessage(status) {
-        if (status === 200)
-            return "ثبت با موفقیت انجام شد!";
-        if (status === 500)
-            return "مشکلی از سمت سرور پیش آمده!";
-        else if (status === 502)
-            return "ارتباط با سرور برقرار نشد!";
-        else if (status === 400)
-            return "چنین ایمیلی قبلا ثبت شده!";
-        return "مشکلی در ثبت پیش آمد!";
-    }
+
     return (<>
         <Table id="tablecontent" striped bordered hover>
             <thead>

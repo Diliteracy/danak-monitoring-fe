@@ -17,7 +17,8 @@ export default function TabletUsers(props) {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
-
+    const [firstPage, setFirstPage] = useState(true);
+    const [lastPage, setLastPage] = useState(false);
     // const todayFa =
 
     function getPersianDate(udate) {
@@ -102,6 +103,8 @@ export default function TabletUsers(props) {
             .then((res) => {
                 setTotalPages(res.data.totalPages);
                 setTabletUserList(res.data.content);
+                setFirstPage(res.data.first);
+                setLastPage(res.data.last);
             })
             .catch((err) => console.log(err));
     }
@@ -140,7 +143,7 @@ export default function TabletUsers(props) {
             }
             </tbody>
         </Table>
-        {(
+        {!(firstPage===true && lastPage===true) && (
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>

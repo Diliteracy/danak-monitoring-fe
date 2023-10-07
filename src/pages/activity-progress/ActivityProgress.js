@@ -5,9 +5,13 @@ import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import {useLocation, useNavigate} from 'react-router-dom';
 import PersianDateUtil from "../../lib/PersianDateUtil";
-export default function ActivityProgress(props) {
-    const navigate = useNavigate();
+import AlertUtil from "../../lib/AlertUtil";
+import SaveIcon from "@mui/icons-material/Save";
+import EditIcon from "@mui/icons-material/Edit";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
+export default function ActivityProgress(props) {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const userId = queryParams.get('userId');
@@ -18,10 +22,58 @@ export default function ActivityProgress(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
-
+    const [editingIndex, setEditingIndex] = useState(-1); // Track the index of the row being edited
+    const [editedValue, setEditedValue] = useState(""); // Track the edited value
+    const [state, setState] = useState({
+        open: false,
+        alertMessage: 'مشکلی در ثبت پیش آمد!',
+        severity: 'error'
+    });
+    const {open, alertMessage, severity} = state;
+    const handleClose = () => {
+        setState({...state, open: false});
+    };
     useEffect(() => {
         getTabletUsers(userId);
     }, [currentPage]); // Fetch the data when the component mounts
+    const handleEditClick = (idx, value) => {
+        setEditingIndex(idx);
+        setEditedValue(value);
+    };
+    const handleSaveClick = (idx, entityId) => {
+        const updatedUser = {id: entityId, completed: editedValue};
+        axios({
+            method: 'patch',
+            url: `${process.env.REACT_APP_API_URL}/api/user-activities/${updatedUser.id}`,
+            headers: {
+                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
+                'Content-Type': 'application/json',
+            },
+            data: JSON.stringify(updatedUser),
+        })
+            .then((res) => {
+                setState({
+                    open: true,
+                    alertMessage: AlertUtil.getAlertMessage(res.status),
+                    severity: 'success'
+                });
+                // Update the user's first name in the userList state if the server request is successful
+                const updatedUserList = [...tabletUserList];
+                updatedUserList[idx].completed = editedValue;
+                setTabletUserList(updatedUserList);
+
+                // Reset the editing state
+                setEditingIndex(-1);
+            })
+            .catch((error) => {
+                setState({
+                    open: true,
+                    alertMessage: AlertUtil.getAlertMessage(error.response.status),
+                    severity: 'error'
+                });
+            });
+    };
+
 
     ///////////////
     function handlePageChange(pageNumber) {
@@ -104,16 +156,34 @@ export default function ActivityProgress(props) {
                             <td>{row.listName}</td>
                             <td>{row.uniqueName}</td>
                             <td>{row.total}</td>
-                            <td>{row.completed}</td>
+                            <td>
+                                {editingIndex === idx ? (
+                                    <input
+                                        type="number"
+                                        value={editedValue}
+                                        onChange={(e) => setEditedValue(e.target.value)}
+                                    />
+                                ) : (
+                                    row.completed
+                                )}
+                            </td>
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
+
+                            <td>
+                                {editingIndex === idx ? (
+                                    <button onClick={() => handleSaveClick(idx,row.id)}><SaveIcon /></button>
+                                ) : (
+                                    <button onClick={() => handleEditClick(idx, row.completed)}><EditIcon /></button>
+                                )}
+                            </td>
                         </tr>
                     );
                 })
             }
             </tbody>
         </Table>
-        {!(firstPage===true && lastPage===true) && (
+        {!(firstPage === true && lastPage === true) && (
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
@@ -124,6 +194,16 @@ export default function ActivityProgress(props) {
                                  onClick={() => handlePageChange(totalPages)}/>
             </Pagination>
         )}
+        <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
+            open={open}
+            onClose={handleClose}
+            key={'bottom' + 'left'}
+        >
+            <Alert onClose={handleClose} severity={severity} sx={{width: '100%'}}>
+                {alertMessage}
+            </Alert>
+        </Snackbar>
     </>);
 
 
