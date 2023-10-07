@@ -66,14 +66,8 @@ export default function Tablets(props) {
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
+                setTotalPages(res.data.totalPages);
                 setTabletList(res.data.content);
-                if (res.data.content.length < pageSize) {
-                    setTotalPages(1);
-                } else {
-// Calculate the total pages based on the number of items
-// and the page size, and make sure it's at least 1
-                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
-                }
             })
             .catch((err) => console.log(err));
     }
@@ -107,7 +101,7 @@ export default function Tablets(props) {
             }
             </tbody>
         </Table>
-        {totalPages > 1 && (
+        {(
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>

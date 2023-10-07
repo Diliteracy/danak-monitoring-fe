@@ -1,0 +1,130 @@
+import "./ActivityProgress.css"
+import axios from "axios";
+import React, {useEffect, useState} from "react";
+import Table from "react-bootstrap/Table";
+import Pagination from "react-bootstrap/Pagination";
+import {useLocation, useNavigate} from 'react-router-dom';
+import PersianDateUtil from "../../lib/PersianDateUtil";
+export default function ActivityProgress(props) {
+    const navigate = useNavigate();
+
+    const location = useLocation();
+    const queryParams = new URLSearchParams(location.search);
+    const userId = queryParams.get('userId');
+
+    const [tabletUserList, setTabletUserList] = useState([])
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalPages, setTotalPages] = useState(0);
+    const [firstPage, setFirstPage] = useState(true);
+    const [lastPage, setLastPage] = useState(false);
+
+    useEffect(() => {
+        getTabletUsers(userId);
+    }, [currentPage]); // Fetch the data when the component mounts
+
+    ///////////////
+    function handlePageChange(pageNumber) {
+        setCurrentPage(pageNumber);
+    }
+
+    const pageItems = [];
+
+    // Add the first page item
+    pageItems.push(
+        <Pagination.Item key={1} active={currentPage === 1} onClick={() => handlePageChange(1)}>
+            {1}
+        </Pagination.Item>
+    );
+
+    // Add the previous ellipsis if necessary
+    if (currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="prev-ellipsis"/>);
+    }
+
+    // Add the pages between the first and last pages
+    for (let page = Math.max(2, currentPage - 2); page <= Math.min(totalPages - 1, currentPage + 2); page++) {
+        pageItems.push(
+            <Pagination.Item key={page} active={currentPage === page} onClick={() => handlePageChange(page)}>
+                {page}
+            </Pagination.Item>
+        );
+    }
+
+    // Add the next ellipsis if necessary
+    if (totalPages - currentPage > 3 && totalPages > 5) {
+        pageItems.push(<Pagination.Ellipsis key="next-ellipsis"/>);
+    }
+
+    // Add the last page item
+    pageItems.push(
+        <Pagination.Item key={totalPages} active={currentPage === totalPages}
+                         onClick={() => handlePageChange(totalPages)}>
+            {totalPages}
+        </Pagination.Item>
+    );
+
+    /////////////
+
+    function getTabletUsers(activityId) {
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/activities?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&${activityId ? `&activityId.equals=${activityId}` : ''}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                setTotalPages(res.data.totalPages);
+                setTabletUserList(res.data.content);
+                setFirstPage(res.data.first);
+                setLastPage(res.data.last);
+            })
+            .catch((err) => console.log(err));
+    }
+
+    return (<>
+        <Table id="tablecontent" striped bordered hover>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>اسم لیست</th>
+                <th>اسم یکتای لیست</th>
+                <th>مجموع یونیت ها</th>
+                <th>تکمیل کرده</th>
+                <th>تاریخ ایجاد</th>
+                <th>زمان ایجاد</th>
+            </tr>
+            </thead>
+            <tbody>
+            {
+                tabletUserList.map((row, idx) => {
+                    let persianDate = PersianDateUtil.getPersianDate(row.createTimeStamp);
+                    return (
+                        <tr key={idx}>
+                            <td>{row.id}</td>
+                            <td>{row.listName}</td>
+                            <td>{row.uniqueName}</td>
+                            <td>{row.total}</td>
+                            <td>{row.completed}</td>
+                            <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
+                            <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
+                        </tr>
+                    );
+                })
+            }
+            </tbody>
+        </Table>
+        {!(firstPage===true && lastPage===true) && (
+            <Pagination id={'pagination'} size="lg">
+                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                {pageItems}
+                <Pagination.Next disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                <Pagination.Last disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(totalPages)}/>
+            </Pagination>
+        )}
+    </>);
+
+
+}

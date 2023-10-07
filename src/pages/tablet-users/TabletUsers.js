@@ -5,7 +5,7 @@ import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import {useLocation, useNavigate} from 'react-router-dom';
 import Button from "@mui/material/Button";
-
+import PersianDateUtil from "../../lib/PersianDateUtil";
 export default function TabletUsers(props) {
     const navigate = useNavigate();
 
@@ -100,12 +100,8 @@ export default function TabletUsers(props) {
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
+                setTotalPages(res.data.totalPages);
                 setTabletUserList(res.data.content);
-                if (res.data.content.length < pageSize) {
-                    setTotalPages(1);
-                } else {
-                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
-                }
             })
             .catch((err) => console.log(err));
     }
@@ -126,7 +122,7 @@ export default function TabletUsers(props) {
             <tbody>
             {
                 tabletUserList.map((row, idx) => {
-                    let persianDate = getPersianDate(row.createTimeStamp);
+                    let persianDate = PersianDateUtil.getPersianDate(row.createTimeStamp);
                     return (
                         <tr key={idx}>
                             <td>{row.id}</td>
@@ -144,7 +140,7 @@ export default function TabletUsers(props) {
             }
             </tbody>
         </Table>
-        {totalPages > 1 && (
+        {(
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>

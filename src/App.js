@@ -14,6 +14,7 @@ import DonorAdd from "./pages/donor-add/DonorAdd";
 import DonorList from "./pages/donor-list/DonorList";
 import Tablets from "./pages/tablets/Tablets";
 import TabletUsers from "./pages/tablet-users/TabletUsers";
+import ActivityProgress from "./pages/activity-progress/ActivityProgress";
 function App() {
 
     useEffect(() => {
@@ -36,6 +37,7 @@ function App() {
                 <Route path="/list-donor" element={<PrivateRoute><Panel page={<DonorList/>}/></PrivateRoute>}/>
                 <Route path="/tablet-users" element={<PrivateRoute><Panel page={<TabletUsers/>}/></PrivateRoute>}/>
                 <Route path="/tablets" element={<PrivateRoute><Panel page={<Tablets/>}/></PrivateRoute>}/>
+                <Route path="/activity-progress" element={<PrivateRoute><Panel page={<ActivityProgress/>}/></PrivateRoute>}/>
             </Routes>
 
         </div>
