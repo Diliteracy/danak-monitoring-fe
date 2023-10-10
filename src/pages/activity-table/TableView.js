@@ -120,6 +120,7 @@ export default function TableView(props) {
         return users.map(user => {
             return {
                 tuId: user.tabletUserId,
+                tabletId: user.tabletId,
                 firstName: user.firstName,
                 lastName: user.lastName,
                 androidId: user.tabletName,
@@ -161,6 +162,7 @@ export default function TableView(props) {
             })
             .catch((err) => console.log(err));
     }
+
     // function exportToExcel() {
     //     axios({
     //         method: 'get',
@@ -239,9 +241,9 @@ export default function TableView(props) {
                                     <td>{column}</td>
                                 )
                             }
-                            <td>{row.lastName}</td>
-                            <td>{row.firstName}</td>
-                            <td>{row.androidId}</td>
+                            <td><a href={`/activity-progress?userId=${row.tuId}`}>{row.lastName}</a></td>
+                            <td><a href={`/activity-progress?userId=${row.tuId}`}>{row.firstName}</a></td>
+                            <td><a href={`/tablet-users?tabletId=${row.tabletId}`}>{row.androidId}</a></td>
                             <td>{row.tuId}</td>
                         </tr>
                     ))
