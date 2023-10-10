@@ -83,8 +83,8 @@ export default function Tablets(props) {
             <thead>
             <tr>
                 <th>#</th>
-                <th>شناسه</th>
-                <th>شماره سریال</th>
+                <th>Android ID</th>
+                <th>شناسه داخلی</th>
                 <th>مدل</th>
                 <th>تعداد کاربران ثبت شده</th>
                 <th></th>
