@@ -20,6 +20,11 @@ import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
 import RememberMeIcon from '@mui/icons-material/RememberMe';
 import TabletIcon from '@mui/icons-material/Tablet';
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
+import DownloadingIcon from '@mui/icons-material/Downloading';
+import { Divider } from '@mui/material';
+
+
 export default function Panel({page}) {
     const {collapseSidebar, toggleSidebar, collapsed, toggled, broken, rtl} =
         useProSidebar();
@@ -95,6 +100,10 @@ export default function Panel({page}) {
                         </SubMenu>}
                         <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>
                         <MenuItem icon={<TabletIcon/>} component={<Link to="/tablets"/>}>تبلت ها</MenuItem>
+                        <Divider style={{ height: '1px', background: 'gray' }} />
+                        <MenuItem icon={<FormatListNumberedIcon/>} component={<Link to="/manual"/>}>راهنمای کاربری</MenuItem>
+                        <MenuItem icon={<DownloadingIcon/>} component={<Link to="/download"/>}>دانلود آخرین نسخه</MenuItem>
+                        <Divider style={{ height: '1px', background: 'gray' }} />
                         <MenuItem icon={<ExitToApp/>} component={<Link to="/logout"/>}>خروج از حساب</MenuItem>
                     </Menu>
                 )}
