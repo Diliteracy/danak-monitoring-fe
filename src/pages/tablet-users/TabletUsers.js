@@ -117,6 +117,7 @@ export default function TabletUsers(props) {
                 <th>نام</th>
                 <th>نام خانوادگی</th>
                 <th>تبلت</th>
+                <th>شناسه داخلی</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
                 <th></th>
@@ -132,6 +133,7 @@ export default function TabletUsers(props) {
                             <td>{row.firstName}</td>
                             <td>{row.lastName}</td>
                             <td>{row.tablet.name}</td>
+                            <td>{row.tablet.identifier}</td>
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
                             <td><Button className="history-button" // Apply the custom CSS class
