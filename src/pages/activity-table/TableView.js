@@ -124,6 +124,7 @@ export default function TableView(props) {
                 firstName: user.firstName,
                 lastName: user.lastName,
                 androidId: user.tabletName,
+                identifier: user.tabletIdentifier,
                 columns: listNameArray.map(listName => {
                     let hits = user.userActivities.filter(activity => filterActivities(activity, listName));
                     if (hits.length === 0) return 0;
@@ -228,6 +229,7 @@ export default function TableView(props) {
                     }
                     <th>نام خانوادگی</th>
                     <th>نام</th>
+                    <th>شناسه داخلی</th>
                     <th>تبلت</th>
                     <th>#</th>
                 </tr>
@@ -243,6 +245,7 @@ export default function TableView(props) {
                             }
                             <td><a href={`/activity-progress?userId=${row.tuId}`}>{row.lastName}</a></td>
                             <td><a href={`/activity-progress?userId=${row.tuId}`}>{row.firstName}</a></td>
+                            <td><a href={`/tablet-users?tabletId=${row.tabletId}`}>{row.identifier}</a></td>
                             <td><a href={`/tablet-users?tabletId=${row.tabletId}`}>{row.androidId}</a></td>
                             <td>{row.tuId}</td>
                         </tr>
