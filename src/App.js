@@ -32,6 +32,7 @@ function App() {
                 <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
                 <Route path="/logout" element={<Logout/>}/>
                 <Route path="/download" element={<DownloadView/>}/>
+                <Route path="/d" element={<DownloadView/>}/>
                 <Route path="/manual" element={<ManualView/>}/>
                 <Route path="/add-donor" element={<PrivateRoute><Panel page={<DonorAdd/>}/></PrivateRoute>}/>
                 <Route path="/list-donor" element={<PrivateRoute><Panel page={<DonorList/>}/></PrivateRoute>}/>
