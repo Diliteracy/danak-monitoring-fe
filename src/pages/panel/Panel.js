@@ -23,6 +23,7 @@ import TabletIcon from '@mui/icons-material/Tablet';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import DownloadingIcon from '@mui/icons-material/Downloading';
 import { Divider } from '@mui/material';
+import HubIcon from '@mui/icons-material/Hub';
 
 
 export default function Panel({page}) {
@@ -88,18 +89,20 @@ export default function Panel({page}) {
                         </MenuItem>
 
                         <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
-                        <SubMenu icon={<TocIcon/>} label="فعالیت های کودکان">
-                            <MenuItem icon={<TableViewIcon/>} component={<Link to="/desktop"/>}>جدول</MenuItem>
-                            {shouldShowItems &&
-                                <MenuItem icon={<SummarizeIcon/>} component={<Link to="/mobile"/>}>کارت</MenuItem>}
+                        <MenuItem icon={<TocIcon/>}  component={<Link to="/desktop"/>} >فعالیت های کودکان
+                        </MenuItem>
+                        <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>
+                        <MenuItem icon={<TabletIcon/>} component={<Link to="/tablets"/>}>تبلت ها</MenuItem>
+                        <SubMenu icon={<HubIcon/>} label={"مراکز"}>
+                            <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-center"/>}>ثبت جدید</MenuItem>
+                            <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-center"/>}>مشاهده
+                                لیست</MenuItem>
                         </SubMenu>
                         {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="مدیران مرکز">
                             <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>
                             <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-donor"/>}>مشاهده
                                 لیست</MenuItem>
                         </SubMenu>}
-                        <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>
-                        <MenuItem icon={<TabletIcon/>} component={<Link to="/tablets"/>}>تبلت ها</MenuItem>
                         <Divider style={{ height: '1px', background: 'gray' }} />
                         <MenuItem icon={<FormatListNumberedIcon/>} component={<Link to="/manual"/>}>راهنمای کاربری</MenuItem>
                         <MenuItem icon={<DownloadingIcon/>} component={<Link to="/download"/>}>دانلود آخرین نسخه</MenuItem>
