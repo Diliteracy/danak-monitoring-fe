@@ -29,7 +29,7 @@ export default function DonorList(props) {
     function refreshProjectList() {
         axios({
             method: 'post',
-            url: `${process.env.REACT_APP_API_URL}/api/donors/list?page=0&size=10`,
+            url: `${process.env.REACT_APP_API_URL}/api/donors/list?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {

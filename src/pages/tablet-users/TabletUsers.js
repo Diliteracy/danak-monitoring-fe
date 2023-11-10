@@ -47,7 +47,6 @@ export default function TabletUsers(props) {
     }
 
     useEffect(() => {
-        console.log(tabletId);
         getTabletUsers(tabletId);
     }, [currentPage]); // Fetch the data when the component mounts
 

@@ -3,7 +3,7 @@ import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import Button from '@mui/material/Button';
-import {useNavigate} from "react-router-dom";
+import {useLocation, useNavigate} from "react-router-dom";
 
 export default function Tablets(props) {
     const navigate = useNavigate();
@@ -14,8 +14,12 @@ export default function Tablets(props) {
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
 
+    const location = useLocation();
+    const queryParams = new URLSearchParams(location.search);
+    const centerId = queryParams.get('centerId');
+
     useEffect(() => {
-        getTabletLists();
+        getTabletLists(centerId);
     }, [currentPage]); // Fetch the data when the component mounts
 
     ///////////////
@@ -64,7 +68,7 @@ export default function Tablets(props) {
     function getTabletLists() {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&centerId.equals=${centerId}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
