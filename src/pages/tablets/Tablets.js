@@ -4,6 +4,12 @@ import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import Button from '@mui/material/Button';
 import {useLocation, useNavigate} from "react-router-dom";
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
 
 export default function Tablets(props) {
     const navigate = useNavigate();
@@ -13,10 +19,63 @@ export default function Tablets(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
+    const [comboData, setComboData] = useState([]);
+    const [selectedCenter, setSelectedCenter] = useState([]);
+    const [selectedRow, setSelectedRow] = useState([]);
 
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const centerId = queryParams.get('centerId');
+
+
+    const [dialogOpen, setDialogOpen] = useState(false);
+
+    const handleDialogClick = (row) => {
+        setSelectedRow(row);
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/centers-panel?page=0&size=9999`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        }).then(response => {
+            setComboData(response.data);
+            setDialogOpen(true);
+            setSelectedCenter(response.data[0].id)
+        }).catch(error => {
+            console.error('Error fetching data:', error);
+        });
+
+    };
+    const handleDialogChange = (event) => {
+        setSelectedCenter(event.target.value)
+    };
+
+    const handleDialogClose = () => {
+        setDialogOpen(false);
+        setSelectedRow(null);
+        setSelectedCenter(null);
+    };
+
+    const handleDialogConfirm = () => {
+        const updatedRow = {
+            ...selectedRow, center: {
+                id: selectedCenter
+            }
+        };
+
+        // Send a PATCH request to update the user's first name
+        axios({
+            method: 'patch',
+            url: `${process.env.REACT_APP_API_URL}/api/tablets/${selectedRow.id}`,
+            headers: {
+                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
+                'Content-Type': 'application/json',
+            },
+            data: JSON.stringify(updatedRow),
+        }).then((res) => {
+            getTabletLists(centerId);
+        });
+        setDialogOpen(false);
+    };
 
     useEffect(() => {
         getTabletLists(centerId);
@@ -68,7 +127,7 @@ export default function Tablets(props) {
     function getTabletLists() {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&centerId.equals=${centerId}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&${centerId ? `&centerId.equals=${centerId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -81,7 +140,7 @@ export default function Tablets(props) {
     }
 
     let reduce = tabletList.reduce((sum, item) => sum + item.numberOfUsers, 0);
-    console.log(reduce===0)
+    console.log(reduce === 0)
     return (<>
         <Table id="tablecontent" striped bordered hover>
             <thead>
@@ -91,6 +150,7 @@ export default function Tablets(props) {
                 <th>شناسه داخلی</th>
                 <th>مدل</th>
                 <th>تعداد کاربران ثبت شده</th>
+                <th>نام مرکز</th>
                 <th></th>
             </tr>
             </thead>
@@ -103,13 +163,20 @@ export default function Tablets(props) {
                         <td>{row.identifier}</td>
                         <td>{row.model}</td>
                         <td>{row.numberOfUsers}</td>
-                        <td>{row.numberOfUsers>0 && <Button  onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)} variant="contained">مشاهده کاربران</Button>}</td>
+                        <td>{row.center ? row.center.name : ''}</td>
+                        <td>{row.numberOfUsers > 0 &&
+                            <Button onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)} variant="contained">مشاهده
+                                کاربران</Button>}</td>
+                        <td><Button className="history-button"
+                                    onClick={() => handleDialogClick(row)}
+                                    variant="contained">تخصیص به مرکز</Button>
+                        </td>
                     </tr>
                 ))
             }
             </tbody>
         </Table>
-        {!(firstPage===true && lastPage===true) && (
+        {!(firstPage === true && lastPage === true) && (
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
@@ -120,6 +187,30 @@ export default function Tablets(props) {
                                  onClick={() => handlePageChange(totalPages)}/>
             </Pagination>
         )}
+        <Dialog open={dialogOpen} onClose={handleDialogClose}>
+            <DialogTitle>تخصیص مرکز</DialogTitle>
+            <DialogContent>
+                <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    defaultValue={comboData.length > 0 ? comboData[0].id : ''}
+                    label="تخصیص مرکز"
+                    onChange={handleDialogChange}
+                >
+                    {comboData.map(item => (
+                        <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                    ))}
+                </Select>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={handleDialogConfirm} color="primary">
+                    تایید
+                </Button>
+                <Button onClick={handleDialogClose} color="secondary">
+                    لغو
+                </Button>
+            </DialogActions>
+        </Dialog>
     </>);
 
 
