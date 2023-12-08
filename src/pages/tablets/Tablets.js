@@ -142,7 +142,10 @@ export default function Tablets(props) {
     let reduce = tabletList.reduce((sum, item) => sum + item.numberOfUsers, 0);
     console.log(reduce === 0)
     return (<>
-        <Table id="tablecontent" striped bordered hover>
+        <div className="material-box material-box-green">
+            <h1>لیست تبلت ها</h1>
+        </div>
+        <Table id="tablecontent"  className="material-table"  striped bordered hover>
             <thead>
             <tr>
                 <th>#</th>
@@ -151,6 +154,7 @@ export default function Tablets(props) {
                 <th>مدل</th>
                 <th>تعداد کاربران ثبت شده</th>
                 <th>نام مرکز</th>
+                <th></th>
                 <th></th>
             </tr>
             </thead>
@@ -165,7 +169,7 @@ export default function Tablets(props) {
                         <td>{row.numberOfUsers}</td>
                         <td>{row.center ? row.center.name : ''}</td>
                         <td>{row.numberOfUsers > 0 &&
-                            <Button onClick={() => navigate(`/tablet-users?tabletId=${row.id}`)} variant="contained">مشاهده
+                            <Button onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)} variant="contained">مشاهده
                                 کاربران</Button>}</td>
                         <td><Button className="history-button"
                                     onClick={() => handleDialogClick(row)}

@@ -12,6 +12,8 @@ export default function TabletUsers(props) {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const tabletId = queryParams.get('tabletId');
+    const androidId = queryParams.get('aid');
+    const identifier = queryParams.get('ide');
 
     const [tabletUserList, setTabletUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
@@ -20,20 +22,6 @@ export default function TabletUsers(props) {
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
     // const todayFa =
-
-    function getPersianDate(udate) {
-        const dateObject = new Date(udate);
-        return {
-            "day": getDateFormat(dateObject, {"day": "2-digit"}),
-            "month": getDateFormat(dateObject, {"month": "numeric"}),
-            "monthTitle": getDateFormat(dateObject, {"month": "long"}),
-            "year": getDateFormat(dateObject, {"year": "numeric"}),
-            "dayWeek": getDateFormat(dateObject, {"weekday": "long"}),
-            "hours": formatDigits(dateObject.getUTCHours()),
-            "minutes": formatDigits(dateObject.getUTCMinutes()),
-            "seconds": formatDigits(dateObject.getUTCSeconds())
-        };
-    }
 
     function formatDigits(number) {
         const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
@@ -109,7 +97,20 @@ export default function TabletUsers(props) {
     }
 
     return (<>
-        <Table id="tablecontent" striped bordered hover>
+        <div className="material-box material-box-green">
+            <h1>کاربران تبلت</h1>
+        </div>
+        {androidId && <div className="material-box">
+            <span>تبلت: <a
+                href={`/tablet-users?tabletId=${tabletId}&aid=${androidId}&ide=${identifier ?? ''}`}>{androidId}</a></span>
+            <br/>
+            {
+                identifier !== ''
+                    ? <span>شناسه داخلی تبلت: <a href={`/tablet-users?tabletId=${tabletId}`}>{identifier}</a></span>
+                    : <span>شناسه داخلی تبلت: تخصیص داده نشده!</span>
+            }
+        </div>}
+        <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
                 <th>#</th>
@@ -136,7 +137,7 @@ export default function TabletUsers(props) {
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
                             <td><Button className="history-button" // Apply the custom CSS class
-                                        onClick={() => navigate(`/activity-progress?userId=${row.id}`)}
+                                        onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}
                                         variant="contained">مشاهده سوابق</Button></td>
                         </tr>
                     );

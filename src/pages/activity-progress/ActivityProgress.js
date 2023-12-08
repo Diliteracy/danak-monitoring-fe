@@ -15,6 +15,11 @@ export default function ActivityProgress(props) {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const userId = queryParams.get('userId');
+    const firstName = queryParams.get('name');
+    const lastName = queryParams.get('lname');
+    const androidId = queryParams.get('aid');
+    const identifier = queryParams.get('ide');
+    const tabletId = queryParams.get('tid');
 
     const [tabletUserList, setTabletUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
@@ -134,7 +139,22 @@ export default function ActivityProgress(props) {
     }
 
     return (<>
-        <Table id="tablecontent" striped bordered hover>
+        {firstName && lastName && <div className="material-box material-box-green">
+            <h1>فعالیت های کاربر</h1>
+        </div>}
+        {androidId && firstName && lastName && <div className="material-box">
+            <span>نام کاربری: <a href={`/activity-progress?userId=${userId}`}>{firstName} {lastName}</a></span>
+            <br/>
+            <span>تبلت: <a
+                href={`/tablet-users?tabletId=${tabletId}&aid=${androidId}&ide=${identifier ?? ''}`}>{androidId}</a></span>
+            <br/>
+            {
+                identifier !== ''
+                    ? <span>شناسه داخلی تبلت: <a href={`/tablet-users?tabletId=${tabletId}`}>{identifier}</a></span>
+                    : <span>شناسه داخلی تبلت: تخصیص داده نشده!</span>
+            }
+        </div>}
+        <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
                 <th>#</th>
@@ -144,6 +164,7 @@ export default function ActivityProgress(props) {
                 <th>تکمیل کرده</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
+                <th></th>
             </tr>
             </thead>
             <tbody>
@@ -172,9 +193,9 @@ export default function ActivityProgress(props) {
 
                             <td>
                                 {editingIndex === idx ? (
-                                    <button onClick={() => handleSaveClick(idx,row.id)}><SaveIcon /></button>
+                                    <button onClick={() => handleSaveClick(idx, row.id)}><SaveIcon/></button>
                                 ) : (
-                                    <button onClick={() => handleEditClick(idx, row.completed)}><EditIcon /></button>
+                                    <button onClick={() => handleEditClick(idx, row.completed)}><EditIcon/></button>
                                 )}
                             </td>
                         </tr>

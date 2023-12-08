@@ -1,0 +1,45 @@
+.material-box {
+    background-color: yellow; /* Yellow background */
+    padding: 16px; /* Material Design spacing units are typically multiples of 8px */
+    margin-top: 10px; /* Spacing from the surrounding content */
+    margin-bottom: 10px; /* Spacing from the surrounding content */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18), 0 3px 4px rgba(0,0,0,0.15); /* Material Design shadows for elevation */
+    border-radius: 4px; /* Rounded corners */
+    direction: rtl; /* For right to left text direction */
+}
+.material-box-green {
+    background-color: greenyellow; /* Yellow background */
+}
+
+.material-table {
+    width: 100%; /* Full width */
+    border-collapse: collapse; /* No double borders */
+    margin-top: 10px; /* Spacing between the card and the table */
+}
+
+.material-table th,
+.material-table td {
+    text-align: left;
+    padding: 12px; /* Spacing inside the cells */
+    border-bottom: 1px solid #ddd; /* Light border for the cells */
+}
+
+.material-table th {
+    background-color: #FD5D35FF; /* Slightly darker yellow for headers */
+    color: #333;
+}
+
+.material-table tr:hover {
+    background-color: rgba(253, 93, 53, 0.51); /* Light yellow for row hover */
+}
+
+a {
+    text-decoration: none; /* Removes the underline from links */
+    color: #333; /* Dark grey akin to Material Design's text color */
+    font-weight: 500; /* Medium font weight */
+}
+
+.material-table th:first-child,
+.material-table td:first-child {
+    padding-right: 24px; /* Extra padding for RTL layout */
+}
