@@ -6,6 +6,7 @@ import Pagination from "react-bootstrap/Pagination";
 import {useLocation, useNavigate} from 'react-router-dom';
 import Button from "@mui/material/Button";
 import PersianDateUtil from "../../lib/PersianDateUtil";
+import {MDBIcon} from "mdbreact";
 export default function TabletUsers(props) {
     const navigate = useNavigate();
 
@@ -14,6 +15,7 @@ export default function TabletUsers(props) {
     const tabletId = queryParams.get('tabletId');
     const androidId = queryParams.get('aid');
     const identifier = queryParams.get('ide');
+    const [searchQuery, setSearchQuery] = useState('');
 
     const [tabletUserList, setTabletUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
@@ -22,7 +24,14 @@ export default function TabletUsers(props) {
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
     // const todayFa =
+    function handleSearchChange(event) {
+        setSearchQuery(event.target.value);
+    }
 
+    function handleSearchSubmit(event) {
+        event.preventDefault();
+        setCurrentPage(1);
+    }
     function formatDigits(number) {
         const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
         return String(number)
@@ -36,7 +45,7 @@ export default function TabletUsers(props) {
 
     useEffect(() => {
         getTabletUsers(tabletId);
-    }, [currentPage]); // Fetch the data when the component mounts
+    }, [currentPage, searchQuery]); // Fetch the data when the component mounts
 
     ///////////////
     function handlePageChange(pageNumber) {
@@ -84,7 +93,7 @@ export default function TabletUsers(props) {
     function getTabletUsers(tabletId) {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -99,6 +108,21 @@ export default function TabletUsers(props) {
     return (<>
         <div className="material-box material-box-green">
             <h1>کاربران تبلت</h1>
+        </div>
+        <div className="input-group md-form form-sm form-1 pl-0">
+
+                        <span className="input-group-text purple lighten-3" id="basic-text1">
+                                 <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
+                        </span>
+            <input
+                className="form-control my-0 py-1"
+                type="text"
+                placeholder="جست و جو در مدل، شناسه داخلی و Android ID"
+                aria-label="Search"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                onSubmit={handleSearchSubmit}
+            />
         </div>
         {androidId && <div className="material-box">
             <span>تبلت: <a
