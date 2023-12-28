@@ -10,6 +10,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
+import {MDBIcon} from "mdbreact";
 
 export default function Tablets(props) {
     const navigate = useNavigate();
@@ -22,6 +23,7 @@ export default function Tablets(props) {
     const [comboData, setComboData] = useState([]);
     const [selectedCenter, setSelectedCenter] = useState([]);
     const [selectedRow, setSelectedRow] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
@@ -29,6 +31,15 @@ export default function Tablets(props) {
 
 
     const [dialogOpen, setDialogOpen] = useState(false);
+
+    function handleSearchChange(event) {
+        setSearchQuery(event.target.value);
+    }
+
+    function handleSearchSubmit(event) {
+        event.preventDefault();
+        setCurrentPage(1);
+    }
 
     const handleDialogClick = (row) => {
         setSelectedRow(row);
@@ -79,7 +90,7 @@ export default function Tablets(props) {
 
     useEffect(() => {
         getTabletLists(centerId);
-    }, [currentPage]); // Fetch the data when the component mounts
+    }, [currentPage, searchQuery]); // Fetch the data when the component mounts
 
     ///////////////
     function handlePageChange(pageNumber) {
@@ -127,7 +138,7 @@ export default function Tablets(props) {
     function getTabletLists() {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&${centerId ? `&centerId.equals=${centerId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${centerId ? `&centerId.equals=${centerId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -145,7 +156,22 @@ export default function Tablets(props) {
         <div className="material-box material-box-green">
             <h1>لیست تبلت ها</h1>
         </div>
-        <Table id="tablecontent"  className="material-table"  striped bordered hover>
+        <div className="input-group md-form form-sm form-1 pl-0">
+
+                        <span className="input-group-text purple lighten-3" id="basic-text1">
+                                 <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
+                        </span>
+            <input
+                className="form-control my-0 py-1"
+                type="text"
+                placeholder="جست و جو در مدل، شناسه داخلی و Android ID"
+                aria-label="Search"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                onSubmit={handleSearchSubmit}
+            />
+        </div>
+        <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
                 <th>#</th>
@@ -169,7 +195,9 @@ export default function Tablets(props) {
                         <td>{row.numberOfUsers}</td>
                         <td>{row.center ? row.center.name : ''}</td>
                         <td>{row.numberOfUsers > 0 &&
-                            <Button onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)} variant="contained">مشاهده
+                            <Button
+                                onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)}
+                                variant="contained">مشاهده
                                 کاربران</Button>}</td>
                         <td><Button className="history-button"
                                     onClick={() => handleDialogClick(row)}
