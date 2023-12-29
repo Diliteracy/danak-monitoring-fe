@@ -83,6 +83,9 @@ export default function AddCenter(props) {
         setState({...state, open: false});
     };
     return (<>
+        <div className="material-box material-box-green">
+            <h1>ثبت مرکز</h1>
+        </div>
         <Box sx={{width: '999999px', maxWidth: '100%',}}>
             <FormControl sx={{width: '9999999px', maxWidth: '42%'}} error={!isValidName}>
                 <InputLabel htmlFor="my-input">نام</InputLabel>

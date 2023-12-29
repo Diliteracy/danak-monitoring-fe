@@ -135,6 +135,9 @@ export default function DonorAdd(props) {
     }
 
     return (<>
+        <div className="material-box material-box-green">
+            <h1>ثبت مدیر جدید</h1>
+        </div>
         <Box sx={{width: '999999px', maxWidth: '100%',}}>
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidName}>
                 <InputLabel htmlFor="my-input">نام</InputLabel>

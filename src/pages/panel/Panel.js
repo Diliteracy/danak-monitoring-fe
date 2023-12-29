@@ -1,13 +1,15 @@
 import {Sidebar, Menu, MenuItem, SubMenu, useProSidebar} from "react-pro-sidebar";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import ExitToApp from "@mui/icons-material/ExitToApp";
-import TocIcon from '@mui/icons-material/Toc';
-import TableViewIcon from '@mui/icons-material/TableView';
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import SummarizeIcon from '@mui/icons-material/Summarize';
-import GroupAddIcon from '@mui/icons-material/GroupAdd';
-import PeopleIcon from '@mui/icons-material/People';
-import RecentActorsIcon from '@mui/icons-material/RecentActors';
+import HubIcon from '@mui/icons-material/Hub';
+import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle';
+import AddLocationIcon from '@mui/icons-material/AddLocation';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import LinkIcon from '@mui/icons-material/Link';
+import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import LiveHelpIcon from '@mui/icons-material/LiveHelp';
 import './Panel.css'
 import {Helmet} from "react-helmet";
 import {Link} from 'react-router-dom';
@@ -20,10 +22,8 @@ import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
 import RememberMeIcon from '@mui/icons-material/RememberMe';
 import TabletIcon from '@mui/icons-material/Tablet';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import DownloadingIcon from '@mui/icons-material/Downloading';
 import { Divider } from '@mui/material';
-import HubIcon from '@mui/icons-material/Hub';
 
 
 export default function Panel({page}) {
@@ -89,22 +89,19 @@ export default function Panel({page}) {
                         </MenuItem>
 
                         <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
-                        <MenuItem icon={<TocIcon/>}  component={<Link to="/desktop"/>} >فعالیت های کودکان
+                        <MenuItem icon={<AssessmentIcon/>}  component={<Link to="/desktop"/>} >فعالیت های کودکان
                         </MenuItem>
                         <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>
                         <MenuItem icon={<TabletIcon/>} component={<Link to="/tablets"/>}>تبلت ها</MenuItem>
-                        <SubMenu icon={<HubIcon/>} label={"مراکز"}>
-                            <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-center"/>}>ثبت جدید</MenuItem>
-                            <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-center"/>}>مشاهده
-                                لیست</MenuItem>
-                        </SubMenu>
-                        {shouldShowItems && <SubMenu icon={<PeopleIcon/>} label="مدیران مرکز">
-                            <MenuItem icon={<GroupAddIcon/>} component={<Link to="/add-donor"/>}>ثبت جدید</MenuItem>
-                            <MenuItem icon={<RecentActorsIcon/>} component={<Link to="/list-donor"/>}>مشاهده
-                                لیست</MenuItem>
+                        {shouldShowItems && <SubMenu icon={<HubIcon/>} label="مراکز">
+                            <MenuItem icon={<PersonAddAlt1Icon/>} component={<Link to="/add-donor"/>}>ثبت مدیر</MenuItem>
+                            <MenuItem icon={<SupervisedUserCircleIcon/>} component={<Link to="/list-donor"/>}>لیست مدیران</MenuItem>
+                            <MenuItem icon={<LinkIcon/>} component={<Link to="/center-donor"/>}>تخصیص مدیران</MenuItem>
+                            <MenuItem icon={<AddLocationIcon/>} component={<Link to="/add-center"/>}>ثبت مرکز</MenuItem>
+                            <MenuItem icon={<LocationOnIcon/>} component={<Link to="/list-center"/>}>لیست مراکز</MenuItem>
                         </SubMenu>}
                         <Divider style={{ height: '1px', background: 'gray' }} />
-                        <MenuItem icon={<FormatListNumberedIcon/>} component={<Link to="/manual"/>}>راهنمای کاربری</MenuItem>
+                        <MenuItem icon={<LiveHelpIcon/>} component={<Link to="/manual"/>}>راهنمای کاربری</MenuItem>
                         <MenuItem icon={<DownloadingIcon/>} component={<Link to="/download"/>}>دانلود آخرین نسخه</MenuItem>
                         <Divider style={{ height: '1px', background: 'gray' }} />
                         <MenuItem icon={<ExitToApp/>} component={<Link to="/logout"/>}>خروج از حساب</MenuItem>

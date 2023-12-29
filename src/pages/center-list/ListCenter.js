@@ -81,6 +81,9 @@ export default function ListCenter(props) {
             });
     };
     return (<>
+        <div className="material-box material-box-green">
+            <h1>لیست مراکز</h1>
+        </div>
         <Table id="tablecontent" striped bordered hover>
             <thead>
             <tr>
