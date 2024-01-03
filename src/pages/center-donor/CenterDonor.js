@@ -70,7 +70,7 @@ export default function CenterDonor(props) {
         });
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/donors`,
+            url: `${process.env.REACT_APP_API_URL}/api/donors/list?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
             setDonors(response.data);
@@ -105,8 +105,8 @@ export default function CenterDonor(props) {
                 <th>#</th>
                 <th>شناسه یکتای مرکز</th>
                 <th>نام مرکز</th>
-                <th>کشور مرکز</th>
-                <th>شهر مرکز</th>
+                <th>استان مرکز</th>
+                <th>شهر یا روستای مرکز</th>
                 <th>شناسه یکتای مدیر</th>
                 <th>نام مدیر</th>
                 <th>کشور مدیر</th>
@@ -176,7 +176,7 @@ export default function CenterDonor(props) {
                     >
                         {<MenuItem key={0} value={0}>انتخاب نشده</MenuItem>}
                         {donors.map(item => (
-                            <MenuItem key={item.id} value={item.id}>{item.name} - {item.country} - {item.city}</MenuItem>
+                            <MenuItem key={item.id} value={item.id}>{item.user.firstName} {item.user.lastName} - {item.country} - {item.city}</MenuItem>
                         ))}
                     </Select>
                 </FormControl>

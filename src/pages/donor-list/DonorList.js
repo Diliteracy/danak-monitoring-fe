@@ -92,9 +92,8 @@ export default function DonorList(props) {
                 <th>نام</th>
                 <th>نام خانوادگی</th>
                 <th>ایمیل</th>
-                <th>کشور</th>
-                <th>شهر</th>
-                <th>کلمه کلیدی</th>
+                <th>استان</th>
+                <th>شهر یا روستا</th>
             </tr>
             </thead>
             <tbody>
@@ -106,24 +105,6 @@ export default function DonorList(props) {
                     <td>{row.user.login}</td>
                     <td>{row.country}</td>
                     <td>{row.city}</td>
-                    <td>
-                        {editingIndex === idx ? (
-                            <input
-                                type="text"
-                                value={editedValue}
-                                onChange={(e) => setEditedValue(e.target.value)}
-                            />
-                        ) : (
-                            row.name
-                        )}
-                    </td>
-                    <td>
-                        {editingIndex === idx ? (
-                            <button onClick={() => handleSaveClick(idx,row.id)}><SaveIcon /></button>
-                        ) : (
-                            <button onClick={() => handleEditClick(idx, row.name)}><EditIcon /></button>
-                        )}
-                    </td>
                 </tr>
             ))}
             </tbody>

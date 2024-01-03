@@ -32,8 +32,6 @@ export default function DonorAdd(props) {
     const [isValidPassword, setIsValidPassword] = useState(true);
     const [city, setCity] = useState(props?.value ?? '');
     const [isValidCity, setIsValidCity] = useState(true);
-    const [keyword, setKeyword] = useState(props?.value ?? '');
-    const [isValidKeyword, setIsValidKeyword] = useState(true);
     const [country, setCountry] = useState(props?.value ?? '');
     const [isValidCountry, setIsValidCountry] = useState(true);
     const [state, setState] = useState({
@@ -67,10 +65,6 @@ export default function DonorAdd(props) {
             setIsValidPassword(false)
             proceed = false;
         } else setIsValidPassword(true)
-        if (keyword == "") {
-            setIsValidKeyword(false);
-            proceed = false;
-        } else setIsValidKeyword(true)
         if (country == "") {
             setIsValidCountry(false)
             proceed = false;
@@ -94,7 +88,7 @@ export default function DonorAdd(props) {
         if (!proceed) return;
         // Replace with your actual data
         const requestData = {
-            name: name,
+            name: '',
             city: city,
             country: country,
             user: {
@@ -198,19 +192,11 @@ export default function DonorAdd(props) {
             </FormControl>
             <br/>
 
-            <FormControl sx={{width: '9999999px', maxWidth: '42%'}} error={!isValidKeyword}>
-                <InputLabel htmlFor="my-input">کلمه کلیدی</InputLabel>
-                <Input id="my-input" onInput={e => setKeyword(e.target.value)}
-                       aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">از این کلمه برای جست و جو استفاده میشود</FormHelperText>
-            </FormControl>
-            <br/>
-
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCountry}>
-                <InputLabel htmlFor="my-input">کشور</InputLabel>
+                <InputLabel htmlFor="my-input">استان</InputLabel>
                 <Input id="my-input" onInput={e => setCountry(e.target.value)}
                        aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">کشور مدیر مرکز</FormHelperText>
+                <FormHelperText id="my-helper-text">استان مدیر مرکز</FormHelperText>
             </FormControl>
 
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCity}>
