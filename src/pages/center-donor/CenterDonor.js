@@ -69,11 +69,11 @@ export default function CenterDonor(props) {
             console.error('Error fetching data:', error);
         });
         axios({
-            method: 'get',
+            method: 'post',
             url: `${process.env.REACT_APP_API_URL}/api/donors/list?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
-            setDonors(response.data);
+            setDonors(response.data.content);
             setDialogOpen(true);
         }).catch(error => {
             console.error('Error fetching data:', error);
