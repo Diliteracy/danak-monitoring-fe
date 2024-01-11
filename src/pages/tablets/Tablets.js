@@ -193,7 +193,7 @@ export default function Tablets(props) {
                         <td>{row.identifier}</td>
                         <td>{row.model}</td>
                         <td>{row.numberOfUsers}</td>
-                        <td>{row.center ? row.center.name : ''}</td>
+                        <td>{row.center ? (row.center.name +' - '+ row.center.city+' - ' + row.center.country) : ''}</td>
                         <td>{row.numberOfUsers > 0 &&
                             <Button
                                 onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)}

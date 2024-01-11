@@ -94,14 +94,14 @@ export default function AddCenter(props) {
             </FormControl>
             <br/>
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCountry}>
-                <InputLabel htmlFor="my-input">نام کشور</InputLabel>
+                <InputLabel htmlFor="my-input">نام استان</InputLabel>
                 <Input id="my-input" onInput={e => setCountry(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام کشور استقرار مرکز</FormHelperText>
+                <FormHelperText id="my-helper-text">نام استان استقرار مرکز</FormHelperText>
             </FormControl>
             <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCity}>
-                <InputLabel htmlFor="my-input">نام شهر</InputLabel>
+                <InputLabel htmlFor="my-input">نام شهر یا روستا</InputLabel>
                 <Input id="my-input" onInput={e => setCity(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام شهر استقرار مرکز</FormHelperText>
+                <FormHelperText id="my-helper-text">نام شهر یا روستا استقرار مرکز</FormHelperText>
             </FormControl>
             <br/>
             <br/>

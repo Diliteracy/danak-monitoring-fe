@@ -109,7 +109,7 @@ export default function CenterDonor(props) {
                 <th>شهر یا روستای مرکز</th>
                 <th>شناسه یکتای مدیر</th>
                 <th>نام مدیر</th>
-                <th>کشور مدیر</th>
+                <th>استان مدیر</th>
                 <th>شهر مدیر</th>
             </tr>
             </thead>
