@@ -8,9 +8,9 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
 import {MDBIcon} from "mdbreact";
+import CustomSelect from "../../lib/CustomSelect";
+import FormControl from "@mui/material/FormControl";
 
 export default function Tablets(props) {
     const navigate = useNavigate();
@@ -20,8 +20,9 @@ export default function Tablets(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
-    const [comboData, setComboData] = useState([]);
-    const [selectedCenter, setSelectedCenter] = useState([]);
+    const [centers, setCenters] = useState([]);
+    const [center, setCenter] = useState(null);
+
     const [selectedRow, setSelectedRow] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -48,28 +49,22 @@ export default function Tablets(props) {
             url: `${process.env.REACT_APP_API_URL}/api/centers-panel?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
-            setComboData(response.data);
+            setCenters(response.data);
             setDialogOpen(true);
-            setSelectedCenter(response.data[0].id)
         }).catch(error => {
             console.error('Error fetching data:', error);
         });
 
     };
-    const handleDialogChange = (event) => {
-        setSelectedCenter(event.target.value)
-    };
-
     const handleDialogClose = () => {
         setDialogOpen(false);
-        setSelectedRow(null);
-        setSelectedCenter(null);
     };
 
     const handleDialogConfirm = () => {
+        setCenter(null);
         const updatedRow = {
             ...selectedRow, center: {
-                id: selectedCenter
+                id: center.id
             }
         };
 
@@ -193,7 +188,7 @@ export default function Tablets(props) {
                         <td>{row.identifier}</td>
                         <td>{row.model}</td>
                         <td>{row.numberOfUsers}</td>
-                        <td>{row.center ? (row.center.name +' - '+ row.center.city+' - ' + row.center.country) : ''}</td>
+                        <td>{row.center ? (row.center.name + ' - ' + row.center.city + ' - ' + row.center.country) : ''}</td>
                         <td>{row.numberOfUsers > 0 &&
                             <Button
                                 onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)}
@@ -219,20 +214,20 @@ export default function Tablets(props) {
                                  onClick={() => handlePageChange(totalPages)}/>
             </Pagination>
         )}
-        <Dialog open={dialogOpen} onClose={handleDialogClose}>
+        <Dialog open={dialogOpen} onClose={handleDialogClose} fullWidth maxWidth="md">
             <DialogTitle>تخصیص مرکز</DialogTitle>
             <DialogContent>
-                <Select
-                    labelId="demo-simple-select-label"
-                    id="demo-simple-select"
-                    defaultValue={comboData.length > 0 ? comboData[0].id : ''}
-                    label="تخصیص مرکز"
-                    onChange={handleDialogChange}
-                >
-                    {comboData.map(item => (
-                        <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
-                    ))}
-                </Select>
+                <FormControl fullWidth margin="dense">
+                    <CustomSelect
+                        options={centers.map(item => ({
+                            id: item.id,
+                            label: `${item.name} ${item.country} - ${item.city}`
+                        }))}
+                        value={center}
+                        onChange={setCenter}
+                        label="تخصیص مرکز"
+                    />
+                </FormControl>
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleDialogConfirm} color="primary">

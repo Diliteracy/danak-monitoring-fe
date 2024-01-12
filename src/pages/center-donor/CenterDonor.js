@@ -142,7 +142,7 @@ export default function CenterDonor(props) {
             ))}
             </tbody>
         </Table>
-        <Dialog open={dialogOpen} onClose={handleDialogClose}>
+        <Dialog open={dialogOpen} onClose={handleDialogClose}  fullWidth maxWidth="md">
             <DialogTitle>رابطه جدید</DialogTitle>
             <DialogContent>
                 <FormControl fullWidth margin="dense">
