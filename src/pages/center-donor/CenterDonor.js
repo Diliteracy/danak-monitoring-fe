@@ -3,25 +3,21 @@ import React, {useEffect, useState} from "react";
 import Button from "@mui/material/Button";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
 import DialogActions from "@mui/material/DialogActions";
 import Dialog from "@mui/material/Dialog";
 import axios from "axios";
 import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import LinkIcon from '@mui/icons-material/Link';
-import SaveIcon from "@mui/icons-material/Save";
-import EditIcon from "@mui/icons-material/Edit";
 import Table from "react-bootstrap/Table";
+import CustomSelect from "../../lib/CustomSelect";
 
 export default function CenterDonor(props) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [centerDonor, setDonorCenter] = useState([]);
     const [donors, setDonors] = useState([]);
     const [centers, setCenters] = useState([]);
-    const [center, setCenter] = useState([]);
-    const [donor, setDonor] = useState([]);
+    const [center, setCenter] = useState(null);
+    const [donor, setDonor] = useState(null);
 
     useEffect(() => {
         refreshProjectList();
@@ -30,13 +26,14 @@ export default function CenterDonor(props) {
         setDialogOpen(false);
     };
     const handleDialogConfirm = () => {
-        if (centers.length <= 0 || donors.length <= 0 || center === 0 || donor === 0) return;
+        console.log('confirm',center,donor)
+        if (centers.length <= 0 || donors.length <= 0 || !center || !donor) return;
         const updatedRow = {
             center: {
-                id: center
+                id: center.id
             },
             donor: {
-                id: donor
+                id: donor.id
             }
         };
 
@@ -56,8 +53,8 @@ export default function CenterDonor(props) {
     };
 
     const handleDialogClick = () => {
-        setCenter(0);
-        setDonor(0);
+        setCenter(null);
+        setDonor(null);
         axios({
             method: 'get',
             url: `${process.env.REACT_APP_API_URL}/api/centers`,
@@ -149,36 +146,22 @@ export default function CenterDonor(props) {
             <DialogTitle>رابطه جدید</DialogTitle>
             <DialogContent>
                 <FormControl fullWidth margin="dense">
-                    <InputLabel id="center-select-label">نام مرکز</InputLabel>
-                    <Select
-                        labelId="center-select-label"
-                        id="center-select"
-                        defaultValue={0}
-                        label="تخصیص مرکز" // This should match the text of the input label
-                        onChange={(event) => setCenter(event.target.value)}
-                    >
-                        {<MenuItem key={0} value={0}>انتخاب نشده</MenuItem>}
-                        {centers.map(item => (
-                            <MenuItem key={item.id} value={item.id}>{item.name} - {item.country} - {item.city}</MenuItem>
-                        ))}
-                    </Select>
+                    <CustomSelect
+                        options={centers.map(item => ({ id: item.id, label: `${item.name} ${item.country} - ${item.city}` }))}
+                        value={center}
+                        onChange={setCenter}
+                        label="نام مرکز"
+                    />
                 </FormControl>
                     <LinkIcon style={{ margin: '8px' }} />
 
                 <FormControl fullWidth margin="normal">
-                    <InputLabel id="donor-select-label">نام مدیر</InputLabel>
-                    <Select
-                        labelId="donor-select-label"
-                        id="donor-select"
-                        defaultValue={0}
-                        label="تخصیص متبرع"
-                        onChange={(event) => setDonor(event.target.value)}
-                    >
-                        {<MenuItem key={0} value={0}>انتخاب نشده</MenuItem>}
-                        {donors.map(item => (
-                            <MenuItem key={item.id} value={item.id}>{item.user.firstName} {item.user.lastName} - {item.country} - {item.city}</MenuItem>
-                        ))}
-                    </Select>
+                    <CustomSelect
+                        options={donors.map(item => ({ id: item.id, label: `${item.user.firstName} ${item.user.lastName} - ${item.country} - ${item.city}` }))}
+                        value={donor}
+                        onChange={setDonor}
+                        label="نام مدیر"
+                    />
                 </FormControl>
             </DialogContent>
             <DialogActions>
