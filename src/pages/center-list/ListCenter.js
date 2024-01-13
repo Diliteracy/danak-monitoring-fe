@@ -90,7 +90,7 @@ export default function ListCenter(props) {
                 <th>#</th>
                 <th>نام</th>
                 <th>استان</th>
-                <th>شهر یا روستاOption 1</th>
+                <th>شهر یا روستا</th>
                 <th>تعداد تبلت</th>
                 <th></th>
                 <th></th>
