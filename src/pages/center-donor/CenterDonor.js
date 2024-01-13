@@ -10,6 +10,7 @@ import FormControl from "@mui/material/FormControl";
 import LinkIcon from '@mui/icons-material/Link';
 import Table from "react-bootstrap/Table";
 import CustomSelect from "../../lib/CustomSelect";
+import DialogContentText from '@material-ui/core/DialogContentText';
 
 export default function CenterDonor(props) {
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -18,7 +19,33 @@ export default function CenterDonor(props) {
     const [centers, setCenters] = useState([]);
     const [center, setCenter] = useState(null);
     const [donor, setDonor] = useState(null);
+    const [open, setOpen] = useState(false);
+    const [deleteId, setDeleteId] = useState(null);
+    const handleOpen = (id) => {
+        setDeleteId(id);
+        setOpen(true);
+    };
 
+    const handleClose = () => {
+        setOpen(false);
+    };
+    const handleDelete = () => {
+        // Send the DELETE request to the specified URL
+        // You can use fetch or any other library for making API calls
+        if (deleteId) {
+            axios({
+                method: 'DELETE',
+                url: `${process.env.REACT_APP_API_URL}/api/center-donors/${deleteId}`,
+                headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+            }).then(response => {
+                refreshProjectList();
+            }).catch(error => {
+                console.error('Error fetching data:', error);
+            });
+        }
+        // Close the confirmation dialog
+        handleClose();
+    };
     useEffect(() => {
         refreshProjectList();
     }, []); // Fetch the data when the component mounts
@@ -26,7 +53,7 @@ export default function CenterDonor(props) {
         setDialogOpen(false);
     };
     const handleDialogConfirm = () => {
-        console.log('confirm',center,donor)
+        console.log('confirm', center, donor)
         if (centers.length <= 0 || donors.length <= 0 || !center || !donor) return;
         const updatedRow = {
             center: {
@@ -77,6 +104,7 @@ export default function CenterDonor(props) {
         });
 
     };
+
     function refreshProjectList() {
         axios({
             method: 'get',
@@ -130,7 +158,7 @@ export default function CenterDonor(props) {
                         {row.donor.id}
                     </td>
                     <td>
-                        {row.donor.name}
+                        {row.donor.user.firstName} {row.donor.user.lastName}
                     </td>
                     <td>
                         {row.donor.country}
@@ -138,26 +166,53 @@ export default function CenterDonor(props) {
                     <td>
                         {row.donor.city}
                     </td>
+                    <td>
+                        <Button className="history-button" onClick={() => handleOpen(row.id)} variant="contained">
+                            حذف این رابطه
+                        </Button>
+
+                        <Dialog open={open} onClose={handleClose}>
+                            <DialogContent>
+                                <DialogContentText>
+                                    آیا از حذف این رابطه اطمینان دارید؟
+                                </DialogContentText>
+                            </DialogContent>
+                            <DialogActions>
+                                <Button onClick={handleClose} color="primary">
+                                    خیر
+                                </Button>
+                                <Button  onClick={ handleDelete}  color="primary">
+                                    بله
+                                </Button>
+                            </DialogActions>
+                        </Dialog>
+                    </td>
                 </tr>
             ))}
             </tbody>
         </Table>
-        <Dialog open={dialogOpen} onClose={handleDialogClose}  fullWidth maxWidth="md">
+        <Dialog open={dialogOpen} onClose={handleDialogClose} fullWidth maxWidth="md">
             <DialogTitle>رابطه جدید</DialogTitle>
             <DialogContent>
                 <FormControl fullWidth margin="dense">
                     <CustomSelect
-                        options={centers.map(item => ({ id: item.id, label: `${item.name} ${item.country} - ${item.city}` }))}
+                        options={centers.map(item => ({
+                            id: item.id,
+                            label: `${item.name} ${item.country} - ${item.city}`
+                        }))}
                         value={center}
                         onChange={setCenter}
                         label="نام مرکز"
                     />
                 </FormControl>
-                    <LinkIcon style={{ margin: '8px' }} />
+                <LinkIcon style={{margin: '8px'}}/>
 
                 <FormControl fullWidth margin="normal">
                     <CustomSelect
-                        options={donors.map(item => ({ id: item.id, label: `${item.user.firstName} ${item.user.lastName} - ${item.country} - ${item.city}` }))}
+                        options={donors.map(item => ({
+                            id: item.id,
+                            label: `${item.user.firstName} ${item.user.lastName} - ${item.country} - ${item.city}`
+                        }))}
                         value={donor}
                         onChange={setDonor}
                         label="نام مدیر"
