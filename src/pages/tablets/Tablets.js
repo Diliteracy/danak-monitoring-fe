@@ -68,9 +68,9 @@ export default function Tablets(props) {
             }
         };
 
-        // Send a PATCH request to update the user's first name
+        // Send a put request to update the user's first name
         axios({
-            method: 'patch',
+            method: 'put',
             url: `${process.env.REACT_APP_API_URL}/api/tablets/${selectedRow.id}`,
             headers: {
                 Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
