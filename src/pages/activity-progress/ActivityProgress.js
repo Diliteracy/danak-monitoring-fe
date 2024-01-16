@@ -41,44 +41,6 @@ export default function ActivityProgress(props) {
     useEffect(() => {
         getTabletUsers(userId);
     }, [currentPage]); // Fetch the data when the component mounts
-    const handleEditClick = (idx, value) => {
-        setEditingIndex(idx);
-        setEditedValue(value);
-    };
-    const handleSaveClick = (idx, entityId) => {
-        const updatedUser = {id: entityId, completed: editedValue};
-        axios({
-            method: 'patch',
-            url: `${process.env.REACT_APP_API_URL}/api/user-activities/${updatedUser.id}`,
-            headers: {
-                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
-                'Content-Type': 'application/json',
-            },
-            data: JSON.stringify(updatedUser),
-        })
-            .then((res) => {
-                setState({
-                    open: true,
-                    alertMessage: AlertUtil.getAlertMessage(res.status),
-                    severity: 'success'
-                });
-                // Update the user's first name in the userList state if the server request is successful
-                const updatedUserList = [...tabletUserList];
-                updatedUserList[idx].completed = editedValue;
-                setTabletUserList(updatedUserList);
-
-                // Reset the editing state
-                setEditingIndex(-1);
-            })
-            .catch((error) => {
-                setState({
-                    open: true,
-                    alertMessage: AlertUtil.getAlertMessage(error.response.status),
-                    severity: 'error'
-                });
-            });
-    };
-
 
     ///////////////
     function handlePageChange(pageNumber) {
@@ -164,7 +126,6 @@ export default function ActivityProgress(props) {
                 <th>تکمیل کرده</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
-                <th></th>
             </tr>
             </thead>
             <tbody>
@@ -190,14 +151,6 @@ export default function ActivityProgress(props) {
                             </td>
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
-
-                            <td>
-                                {editingIndex === idx ? (
-                                    <button onClick={() => handleSaveClick(idx, row.id)}><SaveIcon/></button>
-                                ) : (
-                                    <button onClick={() => handleEditClick(idx, row.completed)}><EditIcon/></button>
-                                )}
-                            </td>
                         </tr>
                     );
                 })
