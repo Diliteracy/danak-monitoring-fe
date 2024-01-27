@@ -81,7 +81,7 @@ export default function Panel({page}) {
                             {" "}
                         </MenuItem>
 
-                        <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/desktop"/>}>داشبورد</MenuItem>
+                        <MenuItem icon={<HomeOutlinedIcon/>} component={<Link to="/dashboard"/>}>داشبورد</MenuItem>
                         <MenuItem icon={<AssessmentIcon/>}  component={<Link to="/desktop"/>} >فعالیت های کودکان
                         </MenuItem>
                         <MenuItem icon={<RememberMeIcon/>} component={<Link to="/tablet-users"/>}>کاربران تبلت</MenuItem>

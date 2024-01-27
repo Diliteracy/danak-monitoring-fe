@@ -17,6 +17,7 @@ import ActivityProgress from "./pages/activity-progress/ActivityProgress";
 import AddCenter from "./pages/add-center/AddCenter";
 import ListCenter from "./pages/center-list/ListCenter";
 import CenterDonor from "./pages/center-donor/CenterDonor";
+import Dashboard from "./pages/dashboard/Dashboard";
 
 function App() {
 
@@ -36,23 +37,23 @@ function App() {
         <div className="App">
             <Routes>
                 <Route path="/" element={<Login/>}/>
-                <Route path="/login" element={<Login/>}/>
-                <Route path="/panel" element={<PrivateRoute><Panel/></PrivateRoute>}/>
-                <Route path="/desktop" element={<PrivateRoute><Panel page={<TableView/>}/></PrivateRoute>}/>
-                <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
-                <Route path="/logout" element={<Logout/>}/>
-                <Route path="/download" element={<DownloadView/>}/>
-                <Route path="/d" element={<DownloadView/>}/>
-                <Route path="/manual" element={<RedirectUrl url="/app-manual/manual.html"/>}/>
-                <Route path="/add-donor" element={<PrivateRoute><Panel page={<DonorAdd/>}/></PrivateRoute>}/>
+                <Route path="/activity-progress" element={<PrivateRoute><Panel page={<ActivityProgress/>}/></PrivateRoute>}/>
                 <Route path="/add-center" element={<PrivateRoute><Panel page={<AddCenter/>}/></PrivateRoute>}/>
+                <Route path="/add-donor" element={<PrivateRoute><Panel page={<DonorAdd/>}/></PrivateRoute>}/>
+                <Route path="/center-donor" element={<PrivateRoute><Panel page={<CenterDonor/>}/></PrivateRoute>}/>
+                <Route path="/d" element={<DownloadView/>}/>
+                <Route path="/desktop" element={<PrivateRoute><Panel page={<TableView/>}/></PrivateRoute>}/>
+                <Route path="/download" element={<DownloadView/>}/>
+                <Route path="/dashboard" element={<PrivateRoute><Panel page={<Dashboard/>}/></PrivateRoute>}/>
                 <Route path="/list-center" element={<PrivateRoute><Panel page={<ListCenter/>}/></PrivateRoute>}/>
                 <Route path="/list-donor" element={<PrivateRoute><Panel page={<DonorList/>}/></PrivateRoute>}/>
-                <Route path="/center-donor" element={<PrivateRoute><Panel page={<CenterDonor/>}/></PrivateRoute>}/>
+                <Route path="/login" element={<Login/>}/>
+                <Route path="/logout" element={<Logout/>}/>
+                <Route path="/manual" element={<RedirectUrl url="/app-manual/manual.html"/>}/>
+                <Route path="/mobile" element={<PrivateRoute><Panel page={<CardView/>}/></PrivateRoute>}/>
+                <Route path="/panel" element={<PrivateRoute><Panel/></PrivateRoute>}/>
                 <Route path="/tablet-users" element={<PrivateRoute><Panel page={<TabletUsers/>}/></PrivateRoute>}/>
                 <Route path="/tablets" element={<PrivateRoute><Panel page={<Tablets/>}/></PrivateRoute>}/>
-                <Route path="/activity-progress"
-                       element={<PrivateRoute><Panel page={<ActivityProgress/>}/></PrivateRoute>}/>
             </Routes>
         </div>
     );

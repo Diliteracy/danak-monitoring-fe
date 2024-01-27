@@ -1,3 +1,5 @@
+import PersianDigitUtil from "./PersianDigitUtil";
+
 class PersianDateUtil {
     getPersianDate(udate) {
         if (udate === null) {
@@ -21,17 +23,10 @@ class PersianDateUtil {
             "monthTitle": this.getDateFormat(dateObject, {"month": "long"}),
             "year": this.getDateFormat(dateObject, {"year": "numeric"}),
             "dayWeek": this.getDateFormat(dateObject, {"weekday": "long"}),
-            "hours": this.formatDigits(dateObject.getUTCHours()),
-            "minutes": this.formatDigits(dateObject.getUTCMinutes()),
-            "seconds": this.formatDigits(dateObject.getUTCSeconds())
+            "hours": PersianDigitUtil.parsifyDigits(dateObject.getUTCHours()),
+            "minutes": PersianDigitUtil.parsifyDigits(dateObject.getUTCMinutes()),
+            "seconds": PersianDigitUtil.parsifyDigits(dateObject.getUTCSeconds())
         };
-    }
-
-    formatDigits(number) {
-        const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-        return String(number)
-            .padStart(2, '0')
-            .replace(/[0-9]/g, (digit) => digits[parseInt(digit)]);
     }
 
     getDateFormat(uDate, option) {

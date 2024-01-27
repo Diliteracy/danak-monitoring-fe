@@ -10,6 +10,7 @@ import queryString from 'query-string';
 import Snackbar from '@mui/material/Snackbar';
 import MuiAlert from '@mui/material/Alert';
 import axios from "axios";
+import RoleUtil from "../../lib/RoleUtil";
 
 const Alert = forwardRef(function Alert(props, ref) {
     return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
@@ -27,7 +28,9 @@ export default function Login(props) {
         console.log('TOKEN',token)
         if (token) {
             // Redirect to panel page
-            navigate("/desktop");
+            if (RoleUtil.isCurrentUserAdmin()){
+                navigate("/dashboard");
+            }else navigate("/desktop")
         }
     }, [navigate]);
     const {open, alertMessage} = state;
@@ -64,7 +67,13 @@ export default function Login(props) {
             storeAccount(res.data)
             AuthenticationService.storeToken(token)
             const {redirectTo} = queryString.parse(location.search);
-            navigate(redirectTo == null ? "/desktop" : redirectTo);
+            if (redirectTo == null) {
+                if (RoleUtil.isCurrentUserAdmin()){
+                    navigate("/dashboard");
+                }else navigate("/desktop")
+            } else {
+                navigate(redirectTo);
+            }
         })
             .catch(err => console.log("there was error with getting profile", err));
 
