@@ -57,7 +57,7 @@ export default function Panel({page}) {
                         <Box sx={{flexGrow: 0}}>
                             <Tooltip title="Open settings">
                                 <IconButton sx={{p: 0}}>
-                                    <Avatar alt="Remy Sharp" src={require('../../assets/icons/profile/profile.png')}/>
+                                    <Avatar alt="Remy Sharp" src={require('../../assets/icons/profile/profile.jpg')}/>
                                 </IconButton>
                             </Tooltip>
                             <Menu sx={{mt: '45px'}} id="menu-appbar"
