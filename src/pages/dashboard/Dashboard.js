@@ -1,68 +1,84 @@
-import React, {useEffect, useState} from 'react';
-import {Card, CardContent, Grid, Typography} from '@mui/material';
-import {Bar} from 'react-chartjs-2';
+import React, { useEffect, useState } from 'react';
+import {
+    Card,
+    CardContent,
+    Typography,
+    Grid,
+    Select,
+    MenuItem,
+    CircularProgress,
+} from '@mui/material';
+import Chart from 'chart.js/auto';
+import { Bar } from 'react-chartjs-2';
 import axios from 'axios';
 import './Dashboard.css';
 import RememberMeIcon from '@mui/icons-material/RememberMe';
 import TabletIcon from '@mui/icons-material/Tablet';
-import HubIcon from "@mui/icons-material/Hub";
-import PersianDigitUtil from "../../lib/PersianDigitUtil";
-import CustomSelect from "../../lib/CustomSelect";
-import PersianDateUtil from "../../lib/PersianDateUtil";
-
-// Your Chart.js and react-chartjs-2 should be correctly installed and imported.
-// Chart.js uses canvas, so ensure you provide polyfills if you plan on
-// supporting older browsers or running in certain test environments.
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import HubIcon from '@mui/icons-material/Hub';
+import PersianDigitUtil from '../../lib/PersianDigitUtil';
+import CustomSelect from '../../lib/CustomSelect';
+import PersianDateUtil from '../../lib/PersianDateUtil';
 
 export default function Dashboard(props) {
-    // State for the dashboard data from your API
-    const [dashboardData, setDashboardData] = useState({"cards": []});
+    const [dashboardData, setDashboardData] = useState({
+        cards: [],
+        reports: { dates: [], counts: [] },
+        centers: [],
+    });
     const [center, setCenter] = useState(null);
     const [days, setDays] = useState({
         id: 30,
-        label: ""
+        label: '',
     });
+    const [loading, setLoading] = useState(false);
 
-    // State to manage the currently selected plot type
     const [plotType, setPlotType] = useState('');
 
     useEffect(() => {
         getDashboard();
-        // Initialize your chart here as needed
-    }, []);
+    }, [center, days]);
 
     function getDashboard() {
+        setLoading(true);
+        const url = `${process.env.REACT_APP_API_URL}/api/dashboard?days=${days ? days.id:30}&centerId=${center ? center.id : ''}`;
+
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/dashboard?days=30&centerId=`,
+            url,
             headers: {
-                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
+                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
             },
-        }).then((res) => {
-            setDashboardData({
-                "cards": [
-                    {
-                        title: 'کاربران تبلت',
-                        value: PersianDigitUtil.formatBigNumber(res.data.numberOfUsers),
-                        icon: <RememberMeIcon fontSize="large"/>
-                    },
-                    {
-                        title: 'تبلت ها',
-                        value: PersianDigitUtil.formatBigNumber(res.data.numberOfTablets),
-                        icon: <TabletIcon fontSize="large"/>
-                    },
-                    {
-                        title: 'مراکز',
-                        value: PersianDigitUtil.formatBigNumber(res.data.numberOfCenters),
-                        icon: <HubIcon fontSize="large"/>
-                    },
-                ],
-                "reports": formatReports(res.data.reports),
-                "centers": res.data.centers
+        })
+            .then((res) => {
+                setDashboardData({
+                    cards: [
+                        {
+                            title: 'کاربران تبلت',
+                            value: PersianDigitUtil.formatBigNumber(res.data.numberOfUsers),
+                            icon: <RememberMeIcon fontSize="large" />,
+                        },
+                        {
+                            title: 'تبلت ها',
+                            value: PersianDigitUtil.formatBigNumber(res.data.numberOfTablets),
+                            icon: <TabletIcon fontSize="large" />,
+                        },
+                        {
+                            title: 'مراکز',
+                            value: PersianDigitUtil.formatBigNumber(res.data.numberOfCenters),
+                            icon: <HubIcon fontSize="large" />,
+                        },
+                    ],
+                    reports: formatReports(res.data.reports),
+                    centers: res.data.centers,
+                });
             })
-        }).catch((err) => {
-            console.log(err);
-        });
+            .catch((err) => {
+                console.error(err);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }
 
     function formatReports(reports) {
@@ -76,16 +92,12 @@ export default function Dashboard(props) {
             }, {});
 
         const reportDates = Object.keys(sortedReports).map((date) => {
-                const persianDateObj = PersianDateUtil.getPersianDate(date);
-                if (days.id === 360) {
-                    return persianDateObj.month;
-                }
-                if (days.id === 7 || days.id === 3) {
-                    return persianDateObj.dayWeek;
-                }
-                return persianDateObj.day;
+            const persianDateObj = PersianDateUtil.getPersianDate(date);
+            if (days.id === 7 || days.id === 3) {
+                return `${persianDateObj.dayWeek} ${persianDateObj.day} ${persianDateObj.monthTitle}`;
             }
-        );
+            return `${persianDateObj.day} ${persianDateObj.monthTitle}`;
+        });
         const reportCounts = Object.values(sortedReports);
 
         return {
@@ -94,7 +106,6 @@ export default function Dashboard(props) {
         };
     }
 
-
     const reportOptions = {
         scales: {
             y: {
@@ -102,8 +113,6 @@ export default function Dashboard(props) {
             },
         },
     };
-
-    // Sample data to show in the Bar chart. You will replace this with your actual data
     const reportsChartData = {
         labels: dashboardData.reports ? dashboardData.reports.dates : [],
         datasets: [
@@ -118,26 +127,22 @@ export default function Dashboard(props) {
     };
     const daysData = [
         {
-            id: 360,
-            label: "360 - سال گذشته"
-        },
-        {
             id: 30,
-            label: "30 - سی روز گذشته"
+            label: '30 - سی روز گذشته',
         },
         {
             id: 15,
-            label: "15 - پانزده روز گذشته"
+            label: '15 - پانزده روز گذشته',
         },
         {
             id: 7,
-            label: "7 - هفته اخیر"
+            label: '7 - هفته اخیر',
         },
         {
             id: 3,
-            label: "3 - سه روز اخیر"
-        }
-    ]
+            label: '3 - سه روز اخیر',
+        },
+    ];
 
     return (
         <div className="dashboard-container">
@@ -162,26 +167,26 @@ export default function Dashboard(props) {
             </Grid>
             <div className="chart-container">
                 <div className="dashboard-select">
-                    {dashboardData.centers &&
+                    {dashboardData.centers && (
                         <CustomSelect
-                            options={dashboardData.centers.map(item => ({
+                            options={dashboardData.centers.map((item) => ({
                                 id: item.id,
-                                label: `${item.name} ${item.country} - ${item.city}`
+                                label: `${item.name} ${item.country} - ${item.city}`,
                             }))}
                             value={center}
                             onChange={setCenter}
                             label="نام مرکز"
-                        />}
+                        />
+                    )}
                 </div>
                 <div className="dashboard-select">
-                    <CustomSelect
-                        options={daysData}
-                        value={days}
-                        onChange={setDays}
-                        label="بازه زمانی"
-                    />
+                    <CustomSelect options={daysData} value={days} onChange={setDays} label="بازه زمانی" />
                 </div>
-                <Bar data={reportsChartData} options={reportOptions}/>
+                {loading ? (
+                    <CircularProgress />
+                ) : (
+                    <Bar data={reportsChartData} options={reportOptions} />
+                )}
             </div>
         </div>
     );
