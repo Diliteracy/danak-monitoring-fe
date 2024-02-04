@@ -2,7 +2,6 @@ import '../../assets/vendor/bootstrap/css/bootstrap.min.css'
 import '../../assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css'
 import './Login.css'
 import {Helmet} from 'react-helmet'
-import Tilt from 'react-tilt'
 import {useNavigate, useLocation} from 'react-router-dom';
 import {forwardRef, useEffect, useId, useState} from 'react';
 import AuthenticationService from "../../lib/AuthenticationService";
@@ -11,6 +10,7 @@ import Snackbar from '@mui/material/Snackbar';
 import MuiAlert from '@mui/material/Alert';
 import axios from "axios";
 import RoleUtil from "../../lib/RoleUtil";
+import {Tilt} from "react-tilt";
 
 const Alert = forwardRef(function Alert(props, ref) {
     return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;

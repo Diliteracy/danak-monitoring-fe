@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 import axios from "axios";
 import './DownloadView.css'
-import Tilt from "react-tilt";
 import {Helmet} from "react-helmet";
+import {Tilt} from "react-tilt";
 export default function DownloadView(props) {
     useEffect(() => {
         getLastVersion();
