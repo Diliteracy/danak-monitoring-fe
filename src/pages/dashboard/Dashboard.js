@@ -98,11 +98,13 @@ export default function Dashboard(props) {
             }
             return `${persianDateObj.day} ${persianDateObj.monthTitle}`;
         });
-        const reportCounts = Object.values(sortedReports);
+        const reportValues = Object.values(sortedReports);
 
         return {
             dates: reportDates,
-            counts: reportCounts,
+            counts: reportValues.map(it=>it.count),
+            completes: reportValues.map(it=>it.completed),
+            children: reportValues.map(it=>it.children),
         };
     }
 
@@ -113,16 +115,40 @@ export default function Dashboard(props) {
             },
         },
     };
-    const reportsChartData = {
+    const reportCountChartData = {
         labels: dashboardData.reports ? dashboardData.reports.dates : [],
         datasets: [
             {
-                label: 'تعداد گزارش های دریافتی',
+                label: 'گزارش های دریافتی',
                 data: dashboardData.reports ? dashboardData.reports.counts : [],
-                backgroundColor: 'rgba(104,159,56,0.4)',
-                borderColor: '#00b09b',
+                backgroundColor: '#a4e7b0',
+                borderColor: '#4cba4c',
                 borderWidth: 3,
-            },
+            }
+        ],
+    };
+    const reportCompletesChartData = {
+        labels: dashboardData.reports ? dashboardData.reports.dates : [],
+        datasets: [
+            {
+                label: 'یکانه‌های تکمیل شده',
+                data: dashboardData.reports ? dashboardData.reports.completes : [],
+                backgroundColor: '#77beef',
+                borderColor: '#4a74dd',
+                borderWidth: 3,
+            }
+        ],
+    };
+    const reportChildrenChartData = {
+        labels: dashboardData.reports ? dashboardData.reports.dates : [],
+        datasets: [
+            {
+                label: 'تعداد کودکان',
+                data: dashboardData.reports ? dashboardData.reports.children : [],
+                backgroundColor: '#ffe47d',
+                borderColor: '#a48701',
+                borderWidth: 3,
+            }
         ],
     };
     const daysData = [
@@ -185,7 +211,11 @@ export default function Dashboard(props) {
                 {loading ? (
                     <CircularProgress />
                 ) : (
-                    <Bar data={reportsChartData} options={reportOptions} />
+                    <>
+                        <Bar data={reportCountChartData} options={reportOptions} />
+                        <Bar data={reportCompletesChartData} options={reportOptions} />
+                        <Bar data={reportChildrenChartData} options={reportOptions} />
+                    </>
                 )}
             </div>
         </div>
