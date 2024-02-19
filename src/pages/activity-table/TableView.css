@@ -6,3 +6,19 @@ tablecontent {
 pagination {
     width: 90% !important;
 }
+.searchContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    min-width: 70%;
+}
+
+.divider {
+    margin: 10px 0;
+    width: 100%;
+    border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.select {
+    min-width: 820px;
+}

@@ -4,9 +4,10 @@ import Autocomplete from '@mui/material/Autocomplete';
 import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
 
-export default function CustomSelect({ options, value, onChange, label }) {
+export default function CustomSelect({ className, options, value, onChange, label }) {
     return (
         <Autocomplete
+            className={className}
             options={options}
             getOptionLabel={(option) => `${option.label}`}
             value={value}

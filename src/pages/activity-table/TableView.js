@@ -4,7 +4,9 @@ import axios from "axios";
 import './TableView.css'
 import Pagination from 'react-bootstrap/Pagination';
 import {MDBCol, MDBIcon} from "mdbreact";
+import {FormControl, MenuItem, Select, Divider} from '@mui/material';
 import '../../lib/RoleUtil'
+import CustomSelect from "../../lib/CustomSelect";
 // import XLSX from 'xlsx';
 
 export default function TableView(props) {
@@ -13,12 +15,39 @@ export default function TableView(props) {
     const [userList, setUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(100);
+    const [centerId, setCenterId] = useState('');
+    const [centers, setCenters] = useState(null);
     const [totalPages, setTotalPages] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
     const tableRef = useRef(null);
+    let initialDay = {
+        id: 30,
+        label: '',
+    };
+    const [days, setDays] = useState(initialDay);
     useEffect(() => {
-        refreshProjectList();
+        refreshProjectList(pageSize, centerId, days);
     }, [currentPage, searchQuery]);
+
+    const daysData = [
+        {
+            id: 30,
+            label: '30 - سی روز گذشته',
+        },
+        {
+            id: 15,
+            label: '15 - پانزده روز گذشته',
+        },
+        {
+            id: 7,
+            label: '7 - هفته اخیر',
+        },
+        {
+            id: 3,
+            label: '3 - سه روز اخیر',
+        },
+    ];
+
 
     function handlePageChange(pageNumber) {
         setCurrentPage(pageNumber);
@@ -26,19 +55,16 @@ export default function TableView(props) {
 
     const pageItems = [];
 
-    // Add the first page item
     pageItems.push(
         <Pagination.Item key={1} active={currentPage === 1} onClick={() => handlePageChange(1)}>
             {1}
         </Pagination.Item>
     );
 
-    // Add the previous ellipsis if necessary
     if (currentPage > 3 && totalPages > 5) {
         pageItems.push(<Pagination.Ellipsis key="prev-ellipsis"/>);
     }
 
-    // Add the pages between the first and last pages
     for (let page = Math.max(2, currentPage - 2); page <= Math.min(totalPages - 1, currentPage + 2); page++) {
         pageItems.push(
             <Pagination.Item key={page} active={currentPage === page} onClick={() => handlePageChange(page)}>
@@ -47,12 +73,10 @@ export default function TableView(props) {
         );
     }
 
-    // Add the next ellipsis if necessary
     if (totalPages - currentPage > 3 && totalPages > 5) {
         pageItems.push(<Pagination.Ellipsis key="next-ellipsis"/>);
     }
 
-    // Add the last page item
     pageItems.push(
         <Pagination.Item key={totalPages} active={currentPage === totalPages}
                          onClick={() => handlePageChange(totalPages)}>
@@ -78,20 +102,31 @@ export default function TableView(props) {
         return columns;
     }
 
-    function refreshProjectList() {
+    function refreshProjectList(ps, cid, numberOfDays) {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${pageSize}&sort=ua.id,desc&search=${searchQuery}`,
+            url: `${process.env.REACT_APP_API_URL}/api/centers?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
+                setCenters(res.data);
+            })
+            .catch((err) => console.log(err));
+
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&sort=ua.id,desc&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                console.log('result back', ps)
                 setUserList(res.data.content);
-                if (res.data.content.length < pageSize && !searchQuery) {
+                if (res.data.content.length < ps && !searchQuery) {
                     setTotalPages(1);
                 } else {
 // Calculate the total pages based on the number of items
 // and the page size, and make sure it's at least 1
-                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / pageSize)));
+                    setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / ps)));
                 }
             })
             .catch((err) => console.log(err));
@@ -174,28 +209,60 @@ export default function TableView(props) {
 
     return (
         <>
-            <div>
-                <MDBCol md="6">
-                    <div className="input-group md-form form-sm form-1 pl-0">
-
-                        <span className="input-group-text purple lighten-3" id="basic-text1">
-                                 <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
-                        </span>
+            <MDBCol md="6">
+                <div className="searchContainer my-0 py-1">
+                    <div className="input-group">
                         <input
-                            className="form-control my-0 py-1"
+                            className="form-control "
                             type="text"
                             placeholder="جست و جو در نام، نام خانوادگی و تبلت"
                             aria-label="Search"
                             value={searchQuery}
                             onChange={handleSearchChange}
                             onSubmit={handleSearchSubmit}
-                        /><MDBIcon far icon="file-excel"/>
+                        />
+                        <span className="input-group-text purple lighten-3" id="basic-text1">
+                          <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
+                        </span>
                         <button className="btn btn-primary" onClick={exportToExcel}>
-                            💾 خروجی اکسل
+                            <MDBIcon far icon="file-excel"/>
+                            <span>💾 خروجی اکسل</span>
                         </button>
                     </div>
-                </MDBCol>
-            </div>
+
+                    <Divider className="divider" orientation="vertical" flexItem/>
+                    {centers && (
+                        <CustomSelect className="select"
+                                      options={centers.map((item) => ({
+                                          id: item.id,
+                                          label: `${item.name} ${item.country} - ${item.city}`,
+                                      }))}
+                                      onChange={(item) => {
+                                          if (!item) setCenterId('')
+                                          else setCenterId(item.id);
+                                          if (item)
+                                              refreshProjectList(pageSize, item.id,days);
+                                          else
+                                              refreshProjectList(pageSize, '',days);
+                                      }}
+                                      label="نام مرکز"
+                        />
+                    )}
+                    <Divider className="divider" orientation="vertical" flexItem/>
+                    <CustomSelect className="select" options={daysData} value={days} onChange={(item) => {
+                        if (item) setDays(item)
+                        else setDays(initialDay);
+                        if (item)
+                            refreshProjectList(pageSize, centerId, item);
+                        else
+                            refreshProjectList(pageSize, centerId, initialDay);
+
+                    }}
+                                  label="بازه زمانی"/>
+                    <Divider className="divider" orientation="vertical" flexItem/>
+                </div>
+            </MDBCol>
+
             <Table id="tablecontent" striped bordered hover ref={tableRef}>
                 <thead>
                 <tr>
@@ -234,18 +301,39 @@ export default function TableView(props) {
                 }
                 </tbody>
             </Table>
-            {totalPages > 1 && (
-                <Pagination id={'pagination'} size="lg">
-                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
-                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
-                    {pageItems}
-                    <Pagination.Next disabled={currentPage === totalPages}
-                                     onClick={() => handlePageChange(currentPage + 1)}/>
-                    <Pagination.Last disabled={currentPage === totalPages}
-                                     onClick={() => handlePageChange(totalPages)}/>
-                </Pagination>
-            )}
+            {
+                totalPages > 1 && (
+                    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
+                        <Pagination id={'pagination'} size="lg">
+                            <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                            <Pagination.Prev disabled={currentPage === 1}
+                                             onClick={() => handlePageChange(currentPage - 1)}/>
+                            {pageItems}
+                            <Pagination.Next disabled={currentPage === totalPages}
+                                             onClick={() => handlePageChange(currentPage + 1)}/>
+                            <Pagination.Last disabled={currentPage === totalPages}
+                                             onClick={() => handlePageChange(totalPages)}/>
+                        </Pagination>
+                        <FormControl sx={{minWidth: 120}}>
+                            <Select
+                                value={pageSize}
+                                onChange={e => {
+                                    setPageSize(e.target.value);
+                                    refreshProjectList(e.target.value, centerId,days);
+                                }}
+                                inputProps={{'aria-label': 'Select Page Size'}}
+                            >
+                                <MenuItem value={10}>10</MenuItem>
+                                <MenuItem value={20}>20</MenuItem>
+                                <MenuItem value={50}>50</MenuItem>
+                                <MenuItem value={100}>100</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
+                )
+            }
         </>
+
 
     )
 
