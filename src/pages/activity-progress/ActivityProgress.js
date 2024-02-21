@@ -5,11 +5,10 @@ import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import {useLocation, useNavigate} from 'react-router-dom';
 import PersianDateUtil from "../../lib/PersianDateUtil";
-import AlertUtil from "../../lib/AlertUtil";
-import SaveIcon from "@mui/icons-material/Save";
-import EditIcon from "@mui/icons-material/Edit";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
+import {Pie} from "react-chartjs-2";
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 export default function ActivityProgress(props) {
     const location = useLocation();
@@ -27,6 +26,8 @@ export default function ActivityProgress(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
+    const [barChartData, setBarChartData] = useState([]);
+    const [pieChartData, setPieChartData] = useState([]);
     const [editingIndex, setEditingIndex] = useState(-1); // Track the index of the row being edited
     const [editedValue, setEditedValue] = useState(""); // Track the edited value
     const [state, setState] = useState({
@@ -85,6 +86,74 @@ export default function ActivityProgress(props) {
 
     /////////////
 
+    function processPieChart(data) {
+// Create a map to store maximum completed value for each uniqueName
+        const groupedData = new Map();
+
+        data.forEach(item => {
+            const { uniqueName, completed } = item;
+            if (!groupedData.has(uniqueName) || completed > groupedData.get(uniqueName).completed) {
+                groupedData.set(uniqueName, { ...item });
+            }
+        });
+
+       return Array.from(groupedData.values());
+    }
+    const options = {
+        legend: {
+            display: false
+        },
+        plugins: {
+            datalabels: {
+                anchor: 'end',
+                align: 'start',
+                offset: -10,
+                borderWidth: 2,
+                borderColor: '#fff',
+                borderRadius: 25,
+                backgroundColor: (context) => {
+                    return context.dataset.backgroundColor;
+                },
+                font: {
+                    weight: 'bold',
+                    size: '10'
+                },
+            },
+        },
+        layout: {
+            padding: {
+                bottom: 20, // Adjust this value as needed
+            },
+        }
+    };
+
+
+    const ChartComponent = ({ data }) => {
+        const chartData = {
+            labels: ['کامل شده', 'باقی‌مانده'],
+            datasets: [
+                {
+                    data: [data.completed, data.total - data.completed],
+                    backgroundColor: ['#4cba4c', '#77beef'],
+                    hoverBackgroundColor: ['#36A2EB', '#FFCE56'],
+                    datalabels: {
+                        color: 'white',
+                        formatter: (value, context) => {
+                            const total = context.chart.data.datasets[0].data.reduce((acc, cur) => acc + cur, 0);
+                            return value + ' (' + Math.round((value / total) * 100) + '%)';                        }
+                    }
+                },
+            ],
+        };
+
+        return (
+            <div style={{ width: '200px', margin: '10px', marginBottom: '20px' }}>
+                <h2>{data.listName}</h2>
+                <Pie plugins={[ChartDataLabels]}  data={chartData} options={options} />
+            </div>
+        );
+    };
+
     function getTabletUsers(activityId) {
         axios({
             method: 'get',
@@ -96,6 +165,16 @@ export default function ActivityProgress(props) {
                 setTabletUserList(res.data.content);
                 setFirstPage(res.data.first);
                 setLastPage(res.data.last);
+            })
+            .catch((err) => console.log(err));
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/activities?page=${0}&size=${999999}&sort=id,desc&${activityId ? `&activityId.equals=${activityId}` : ''}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                setBarChartData(res.data.content);
+                setPieChartData(processPieChart(res.data.content))
             })
             .catch((err) => console.log(err));
     }
@@ -116,6 +195,11 @@ export default function ActivityProgress(props) {
                     : <span>شناسه داخلی تبلت: تخصیص داده نشده!</span>
             }
         </div>}
+        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
+            {pieChartData.map((item, index) => (
+                <ChartComponent key={index} data={item} />
+            ))}
+        </div>
         <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
