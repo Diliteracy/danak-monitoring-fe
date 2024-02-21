@@ -3,11 +3,11 @@ import axios from "axios";
 import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
-import {useLocation, useNavigate} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 import PersianDateUtil from "../../lib/PersianDateUtil";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
-import {Bar, Line, Pie} from "react-chartjs-2";
+import {Line, Pie} from "react-chartjs-2";
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 export default function ActivityProgress(props) {
@@ -164,13 +164,13 @@ export default function ActivityProgress(props) {
         const uniqueDays = [...new Set(filteredData.map(item => item.createTimeStamp.split('T')[0]))];
 
         // Check if there are at least seven different days
-        const enoughData = uniqueDays.length >= 7;
+        const enoughData = uniqueDays.length >= 3;
 
         if (!enoughData) {
             return (
                 <div>
                     <h2>ناکافی بودن داده</h2>
-                    <p>برای دیدن نمودار فعالیت، به حداقل یک هفته داده نیاز است.</p>
+                    <p>برای دیدن نمودار فعالیت، به حداقل سه روز داده نیاز است.</p>
                 </div>
             );
         }
@@ -286,7 +286,7 @@ export default function ActivityProgress(props) {
             .catch((err) => console.log(err));
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/activities?page=${0}&size=${999999}&sort=id,desc&${activityId ? `&activityId.equals=${activityId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/activities?page=${0}&size=${999999}&sort=id,asc&${activityId ? `&activityId.equals=${activityId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
