@@ -229,7 +229,7 @@ export default function ActivityProgress(props) {
                     font: {
                         weight: 'bold',
                     },
-                    formatter: function(value) {
+                    formatter: function (value) {
                         return value || ''; // Display value or empty string if value is null or undefined
                     },
                 },
@@ -239,7 +239,7 @@ export default function ActivityProgress(props) {
         return (
             <div style={{width: '80%', margin: '10px'}}>
                 <h2>نمودار فعالیت کودک</h2>
-                <Line plugins={[ChartDataLabels]}  data={chartData} options={options}/>
+                <Line plugins={[ChartDataLabels]} data={chartData} options={options}/>
             </div>
         );
     };
@@ -295,7 +295,7 @@ export default function ActivityProgress(props) {
             })
             .catch((err) => console.log(err));
     }
-
+    var c = true;
     return (<>
         {firstName && lastName && <div className="material-box material-box-green">
             <h1>فعالیت های کاربر</h1>
@@ -318,9 +318,9 @@ export default function ActivityProgress(props) {
             ))}
         </div>
         <div>
-            <BarChartComponent data={barChartData.filter((item)=>item.createTimeStamp)}/>
+            <BarChartComponent data={barChartData.filter((item) => item.createTimeStamp)}/>
         </div>
-        <Table id="tablecontent" className="material-table" striped bordered hover>
+        <Table id="tablecontent" className="material-table" bordered hover>
             <thead>
             <tr>
                 <th>#</th>
@@ -335,9 +335,22 @@ export default function ActivityProgress(props) {
             <tbody>
             {
                 tabletUserList.map((row, idx) => {
+                    let currentTime = new Date(row.createTimeStamp);
+                    let isCloseTime = (otherTime) => Math.abs(currentTime - otherTime) <= 2 * 60 * 1000; // 2 minutes in milliseconds
+
+                    // Check if any previous row has a similar time
+                    let prevRows = tabletUserList.slice(0, idx);
+                    let isSimilarTime = prevRows.some(prevRow => {
+                        let closeTime = isCloseTime(new Date(prevRow.createTimeStamp));
+                        return closeTime;
+                    });
+                    if (!isSimilarTime) {
+                        c = !c;
+                    }
                     let persianDate = PersianDateUtil.getPersianDate(row.createTimeStamp);
+                    let className = c ? 'similar-time' : '';
                     return (
-                        <tr key={idx}>
+                        <tr key={idx} className={className}>
                             <td>{row.id}</td>
                             <td>{row.listName}</td>
                             <td>{row.uniqueName}</td>
@@ -361,17 +374,19 @@ export default function ActivityProgress(props) {
             }
             </tbody>
         </Table>
-        {!(firstPage === true && lastPage === true) && (
-            <Pagination id={'pagination'} size="lg">
-                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
-                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
-                {pageItems}
-                <Pagination.Next disabled={currentPage === totalPages}
-                                 onClick={() => handlePageChange(currentPage + 1)}/>
-                <Pagination.Last disabled={currentPage === totalPages}
-                                 onClick={() => handlePageChange(totalPages)}/>
-            </Pagination>
-        )}
+        {
+            !(firstPage === true && lastPage === true) && (
+                <Pagination id={'pagination'} size="lg">
+                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                    {pageItems}
+                    <Pagination.Next disabled={currentPage === totalPages}
+                                     onClick={() => handlePageChange(currentPage + 1)}/>
+                    <Pagination.Last disabled={currentPage === totalPages}
+                                     onClick={() => handlePageChange(totalPages)}/>
+                </Pagination>
+            )
+        }
         <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
             open={open}
@@ -382,7 +397,8 @@ export default function ActivityProgress(props) {
                 {alertMessage}
             </Alert>
         </Snackbar>
-    </>);
+    </>)
+        ;
 
 
 }

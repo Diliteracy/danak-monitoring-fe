@@ -16,7 +16,9 @@
     border-collapse: collapse; /* No double borders */
     margin-top: 10px; /* Spacing between the card and the table */
 }
-
+.similar-time {
+    background-color: lightgoldenrodyellow; /* Or any other color you prefer */
+}
 .material-table th,
 .material-table td {
     text-align: left;
