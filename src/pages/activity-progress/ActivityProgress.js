@@ -22,7 +22,7 @@ export default function ActivityProgress(props) {
 
     const [tabletUserList, setTabletUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [pageSize, setPageSize] = useState(8);
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
