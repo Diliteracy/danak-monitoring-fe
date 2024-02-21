@@ -7,7 +7,7 @@ import {useLocation, useNavigate} from 'react-router-dom';
 import PersianDateUtil from "../../lib/PersianDateUtil";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
-import {Pie} from "react-chartjs-2";
+import {Bar, Line, Pie} from "react-chartjs-2";
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 export default function ActivityProgress(props) {
@@ -91,15 +91,16 @@ export default function ActivityProgress(props) {
         const groupedData = new Map();
 
         data.forEach(item => {
-            const { uniqueName, completed } = item;
+            const {uniqueName, completed} = item;
             if (!groupedData.has(uniqueName) || completed > groupedData.get(uniqueName).completed) {
-                groupedData.set(uniqueName, { ...item });
+                groupedData.set(uniqueName, {...item});
             }
         });
 
-       return Array.from(groupedData.values());
+        return Array.from(groupedData.values());
     }
-    const options = {
+
+    const pieOptions = {
         legend: {
             display: false
         },
@@ -127,8 +128,123 @@ export default function ActivityProgress(props) {
         }
     };
 
+    const BarChartComponent = ({data}) => {
+        // Create a map to store completed values for each day and uniqueName combination
+        const completedByDayAndName = data.reduce((map, item) => {
+            const date = item.createTimeStamp.substring(0, 10); // Extract the date part
+            const key = `${date}-${item.uniqueName}`;
+            const existingItem = map.get(key);
+            if (!existingItem || existingItem.id < item.id) {
+                map.set(key, item);
+            }
+            return map;
+        }, new Map());
 
-    const ChartComponent = ({ data }) => {
+        // Group the processed data by date to calculate the summary of completed tasks for each day
+        const completedSummaryByDay = [...completedByDayAndName.values()].reduce((summaryMap, item) => {
+            const date = item.createTimeStamp.substring(0, 10); // Extract the date part
+            if (!summaryMap.has(date)) {
+                summaryMap.set(date, 0);
+            }
+            summaryMap.set(date, summaryMap.get(date) + item.completed);
+            return summaryMap;
+        }, new Map());
+
+        // Extract timestamps and completed values from the summary map
+        const timestamps = [...completedSummaryByDay.keys()];
+        const completedData = timestamps.map(timestamp => completedSummaryByDay.get(timestamp));
+        const filteredData = Object.values(data.reduce((acc, item) => {
+            const day = item.createTimeStamp.split('T')[0];
+            if (!acc[day] || acc[day].id < item.id) {
+                acc[day] = item;
+            }
+            return acc;
+        }, {}));
+        // Get unique days
+        const uniqueDays = [...new Set(filteredData.map(item => item.createTimeStamp.split('T')[0]))];
+
+        // Check if there are at least seven different days
+        const enoughData = uniqueDays.length >= 7;
+
+        if (!enoughData) {
+            return (
+                <div>
+                    <h2>ناکافی بودن داده</h2>
+                    <p>برای دیدن نمودار فعالیت، به حداقل یک هفته داده نیاز است.</p>
+                </div>
+            );
+        }
+
+        const chartData = {
+            labels: timestamps.map((date) => {
+                const persianDateObj = PersianDateUtil.getPersianDate(date);
+                return `${persianDateObj.year}/${persianDateObj.month}/${persianDateObj.day}`;
+            }),
+            datasets: [{
+                label: 'مجموع کل یکانه های انجام شده',
+                data: completedData,
+                fill: 'origin', // Do not fill below the line
+                borderColor: 'rgba(75, 192, 192, 0.6)', // Specify the color of the line
+                backgroundColor: 'rgba(75, 192, 192, 0.6)', // Specify the color of the fill area
+                lineTension: 0.4, // Make the line curvy
+            }],
+        };
+
+        const options = {
+            scale: {
+                ticks: {
+                    precision: 0
+                },
+                min: 0
+            },
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    time: {
+                        unit: 'day',
+                    },
+                    ticks: {
+                        beginAtZero: true,
+                        precision: 0
+                    },
+                }],
+                yAxes: [{
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Completed',
+                    },
+                    ticks: {
+                        beginAtZero: true,
+                        precision: 0
+                    },
+                }],
+            },
+            plugins: {
+                datalabels: {
+                    display: true,
+                    align: 'center',
+                    backgroundColor: '#fff',
+                    borderRadius: 4,
+                    color: 'rgba(75, 192, 192, 0.6)',
+                    font: {
+                        weight: 'bold',
+                    },
+                    formatter: function(value) {
+                        return value || ''; // Display value or empty string if value is null or undefined
+                    },
+                },
+            },
+        };
+
+        return (
+            <div style={{width: '80%', margin: '10px'}}>
+                <h2>نمودار فعالیت کودک</h2>
+                <Line plugins={[ChartDataLabels]}  data={chartData} options={options}/>
+            </div>
+        );
+    };
+
+    const PieChartComponent = ({data}) => {
         const chartData = {
             labels: ['کامل شده', 'باقی‌مانده'],
             datasets: [
@@ -140,16 +256,17 @@ export default function ActivityProgress(props) {
                         color: 'white',
                         formatter: (value, context) => {
                             const total = context.chart.data.datasets[0].data.reduce((acc, cur) => acc + cur, 0);
-                            return value + ' (' + Math.round((value / total) * 100) + '%)';                        }
+                            return value + ' (' + Math.round((value / total) * 100) + '%)';
+                        }
                     }
                 },
             ],
         };
 
         return (
-            <div style={{ width: '200px', margin: '10px', marginBottom: '20px' }}>
+            <div style={{width: '200px', margin: '10px', marginBottom: '20px'}}>
                 <h2>{data.listName}</h2>
-                <Pie plugins={[ChartDataLabels]}  data={chartData} options={options} />
+                <Pie plugins={[ChartDataLabels]} data={chartData} options={pieOptions}/>
             </div>
         );
     };
@@ -195,10 +312,13 @@ export default function ActivityProgress(props) {
                     : <span>شناسه داخلی تبلت: تخصیص داده نشده!</span>
             }
         </div>}
-        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
+        <div style={{display: 'flex', flexDirection: 'row', flexWrap: 'wrap'}}>
             {pieChartData.map((item, index) => (
-                <ChartComponent key={index} data={item} />
+                <PieChartComponent key={index} data={item}/>
             ))}
+        </div>
+        <div>
+            <BarChartComponent data={barChartData.filter((item)=>item.createTimeStamp)}/>
         </div>
         <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
