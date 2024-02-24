@@ -12,12 +12,6 @@ pagination {
     align-items: start;
     min-width: 70%;
 }
-.striped-table {
-tbody tr:nth-child(odd) {
-    background-color: #f2f2f2;
-}
-}
-
 .bold-header {
     font-weight: bold;
 }
@@ -25,3 +19,8 @@ tbody tr:nth-child(odd) {
     margin-top: 10px;
     min-width: 820px;
 }
+tbody tr:nth-child(odd) {
+    background-color: #f2f2f2;
+}
+
+

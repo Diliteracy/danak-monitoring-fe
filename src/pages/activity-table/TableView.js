@@ -7,9 +7,9 @@ import {MDBCol, MDBIcon} from "mdbreact";
 import {FormControl, MenuItem, Select, Divider} from '@mui/material';
 import '../../lib/RoleUtil'
 import CustomSelect from "../../lib/CustomSelect";
-// import XLSX from 'xlsx';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import PersianDateUtil from "../../lib/PersianDateUtil";
 
 export default function TableView(props) {
 
@@ -187,10 +187,12 @@ export default function TableView(props) {
                 <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
                     <TableHead>
                         <TableRow>
-                            <TableCell className="bold-header" style={{width: '40%', position: 'static', top: 0, zIndex: 1 }}>نام مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '20%'}}>نام مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '15%'}}>شهر یا روستای مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '15%'}}>استان مرکز</TableCell>
                             <TableCell className="bold-header">نام خانوادگی</TableCell>
                             <TableCell className="bold-header">نام</TableCell>
-                            <TableCell className="bold-header">شناسه داخلی</TableCell>
+                            <TableCell className="bold-header">شناسه</TableCell>
                             <TableCell className="bold-header">تبلت</TableCell>
                             <TableCell className="bold-header"></TableCell> {/* Empty cell for the chevron icon */}
                         </TableRow>
@@ -199,11 +201,13 @@ export default function TableView(props) {
                         {userList.map((user, idx) => {
                             let activityProgressHref = `/activity-progress?userId=${user.tabletUserId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
                             let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
-                            let centerHref = `/tablets?centerId=${user.centerId ?? ''}`;
+                            let centerHref = `/tablets?centerId=${user.center?.id ?? ""}`;
                             return (
                                 <React.Fragment key={idx}>
                                     <TableRow>
-                                        <TableCell><a href={centerHref}>{user.centerName}</a></TableCell>
+                                        <TableCell><a href={centerHref}>{user.center?.name ?? ""}</a></TableCell>
+                                        <TableCell><a href={centerHref}>{user.center?.city ?? ""}</a></TableCell>
+                                        <TableCell><a href={centerHref}>{user.center?.country ?? ""}</a></TableCell>
                                         <TableCell><a href={activityProgressHref}>{user.lastName}</a></TableCell>
                                         <TableCell><a href={activityProgressHref}>{user.firstName}</a></TableCell>
                                         <TableCell><a href={tabletUsersHref}>{user.tabletIdentifier}</a></TableCell>
@@ -214,23 +218,27 @@ export default function TableView(props) {
                                     </TableRow>
                                     {expandedRows.includes(idx) && (
                                         <TableRow>
-                                            <TableCell colSpan={2}> {/* colspan should be adjusted according to the number of columns */}
+                                            <TableCell colSpan={4}> {/* colspan should be adjusted according to the number of columns */}
                                                 <Table>
                                                     <TableHead>
                                                         <TableRow>
+                                                            {/*<TableCell className="bold-header">زمان دریافت</TableCell>*/}
                                                             <TableCell className="bold-header">نام لیست</TableCell>
                                                             <TableCell className="bold-header">مجموع یکانه‌ها</TableCell>
                                                             <TableCell className="bold-header">تکمیل شده</TableCell>
                                                         </TableRow>
                                                     </TableHead>
                                                     <TableBody>
-                                                        {user.userActivities.map((activity, index) => (
-                                                            <TableRow key={index}>
-                                                                <TableCell>{activity.displayListName}</TableCell>
-                                                                <TableCell>{activity.totals}</TableCell>
-                                                                <TableCell>{activity.completes}</TableCell>
-                                                            </TableRow>
-                                                        ))}
+                                                        {user.userActivities
+                                                            .sort((a, b) => a.listName.localeCompare(b.listName))
+                                                            .map((activity, index) => (
+                                                                <TableRow key={index}>
+                                                                    {/*<TableCell>{PersianDateUtil.timeAgo(activity.createTimeStamp)}</TableCell>*/}
+                                                                    <TableCell>{activity.listName}</TableCell>
+                                                                    <TableCell>{activity.total}</TableCell>
+                                                                    <TableCell>{activity.completed}</TableCell>
+                                                                </TableRow>
+                                                            ))}
                                                     </TableBody>
                                                 </Table>
                                             </TableCell>
