@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useRef} from 'react';
-import { TableContainer, Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material';
+import {TableContainer, Table, TableHead, TableBody, TableRow, TableCell} from '@mui/material';
 import axios from "axios";
 import './TableView.css'
 import Pagination from 'react-bootstrap/Pagination';
@@ -133,6 +133,17 @@ export default function TableView(props) {
         setCurrentPage(1);
     }
 
+    function getActivityTime(activities) {
+        if (!activities || activities.length === 0) {
+            return ""; // If activities array is empty or not provided
+        }
+
+        var item = activities.reduce((highestIdItem, currentItem) => {
+            return currentItem.id > highestIdItem.id ? currentItem : highestIdItem;
+        });
+        let persianDate = PersianDateUtil.getPersianDate(item.createTimeStamp);
+        return `${persianDate.year}/${persianDate.month}/${persianDate.day} ${persianDate.hours}:${persianDate.minutes}`;
+    }
 
     return (
         <>
@@ -183,17 +194,18 @@ export default function TableView(props) {
             </MDBCol>
 
 
-            <TableContainer style={{ overflow: 'auto' }}>
+            <TableContainer style={{overflow: 'auto'}}>
                 <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
                     <TableHead>
                         <TableRow>
-                            <TableCell className="bold-header" style={{width: '20%'}}>نام مرکز</TableCell>
-                            <TableCell className="bold-header" style={{width: '15%'}}>شهر یا روستای مرکز</TableCell>
-                            <TableCell className="bold-header" style={{width: '15%'}}>استان مرکز</TableCell>
-                            <TableCell className="bold-header">نام خانوادگی</TableCell>
-                            <TableCell className="bold-header">نام</TableCell>
-                            <TableCell className="bold-header">شناسه</TableCell>
-                            <TableCell className="bold-header">تبلت</TableCell>
+                            <TableCell className="bold-header" style={{width: '10%'}}>زمان دریافت گزارش</TableCell>
+                            <TableCell className="bold-header" style={{width: '15%'}}>نام مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '10%'}}>شهر یا روستای مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '10%'}}>استان مرکز</TableCell>
+                            <TableCell className="bold-header" style={{width: '15%'}}>نام خانوادگی</TableCell>
+                            <TableCell className="bold-header" style={{width: '15%'}}>نام</TableCell>
+                            <TableCell className="bold-header" style={{width: '7%'}}>شناسه</TableCell>
+                            <TableCell className="bold-header" style={{width: '14%'}}>تبلت</TableCell>
                             <TableCell className="bold-header"></TableCell> {/* Empty cell for the chevron icon */}
                         </TableRow>
                     </TableHead>
@@ -205,6 +217,8 @@ export default function TableView(props) {
                             return (
                                 <React.Fragment key={idx}>
                                     <TableRow>
+                                        <TableCell><a
+                                            href={centerHref}>{getActivityTime(user.userActivities)}</a></TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.name ?? ""}</a></TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.city ?? ""}</a></TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.country ?? ""}</a></TableCell>
@@ -212,33 +226,35 @@ export default function TableView(props) {
                                         <TableCell><a href={activityProgressHref}>{user.firstName}</a></TableCell>
                                         <TableCell><a href={tabletUsersHref}>{user.tabletIdentifier}</a></TableCell>
                                         <TableCell><a href={tabletUsersHref}>{user.tabletName}</a></TableCell>
-                                        <TableCell onClick={() => toggleRowExpansion(idx)} style={{ cursor: 'pointer' }}>
-                                            {expandedRows.includes(idx) ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                                        <TableCell onClick={() => toggleRowExpansion(idx)} style={{cursor: 'pointer'}}>
+                                            {expandedRows.includes(idx) ? <ExpandLessIcon/> : <ExpandMoreIcon/>}
                                         </TableCell>
                                     </TableRow>
                                     {expandedRows.includes(idx) && (
                                         <TableRow>
-                                            <TableCell colSpan={4}> {/* colspan should be adjusted according to the number of columns */}
+                                            <TableCell
+                                                colSpan={4}> {/* colspan should be adjusted according to the number of columns */}
                                                 <Table>
                                                     <TableHead>
                                                         <TableRow>
-                                                            {/*<TableCell className="bold-header">زمان دریافت</TableCell>*/}
                                                             <TableCell className="bold-header">نام لیست</TableCell>
-                                                            <TableCell className="bold-header">مجموع یکانه‌ها</TableCell>
+                                                            <TableCell className="bold-header">مجموع
+                                                                یکانه‌ها</TableCell>
                                                             <TableCell className="bold-header">تکمیل شده</TableCell>
                                                         </TableRow>
                                                     </TableHead>
                                                     <TableBody>
                                                         {user.userActivities
-                                                            .sort((a, b) => a.listName.localeCompare(b.listName))
-                                                            .map((activity, index) => (
-                                                                <TableRow key={index}>
-                                                                    {/*<TableCell>{PersianDateUtil.timeAgo(activity.createTimeStamp)}</TableCell>*/}
-                                                                    <TableCell>{activity.listName}</TableCell>
-                                                                    <TableCell>{activity.total}</TableCell>
-                                                                    <TableCell>{activity.completed}</TableCell>
-                                                                </TableRow>
-                                                            ))}
+                                                            .sort((a, b) => a.uniqueName.localeCompare(b.uniqueName))
+                                                            .map((activity, index) => {
+                                                                return (
+                                                                    <TableRow key={index}>
+                                                                        <TableCell>{activity.listName}</TableCell>
+                                                                        <TableCell>{activity.total}</TableCell>
+                                                                        <TableCell>{activity.completed}</TableCell>
+                                                                    </TableRow>
+                                                                );
+                                                            })}
                                                     </TableBody>
                                                 </Table>
                                             </TableCell>
