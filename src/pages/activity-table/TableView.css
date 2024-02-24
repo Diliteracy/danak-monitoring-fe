@@ -12,13 +12,16 @@ pagination {
     align-items: start;
     min-width: 70%;
 }
-
-.divider {
-    margin: 10px 0;
-    width: 100%;
-    border-top: 1px solid rgba(0, 0, 0, 0.2);
+.striped-table {
+tbody tr:nth-child(odd) {
+    background-color: #f2f2f2;
+}
 }
 
-.select {
+.bold-header {
+    font-weight: bold;
+}
+.selectt {
+    margin-top: 10px;
     min-width: 820px;
 }
