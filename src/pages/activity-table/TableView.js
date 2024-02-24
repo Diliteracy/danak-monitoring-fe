@@ -197,12 +197,13 @@ export default function TableView(props) {
                     </TableHead>
                     <TableBody>
                         {userList.map((user, idx) => {
-                            let activityProgressHref = `/activity-progress?userId=${user.tuId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.androidId}&ide=${user.identifier ?? ''}`;
-                            let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.androidId}&ide=${user.identifier ?? ''}`;
+                            let activityProgressHref = `/activity-progress?userId=${user.tabletUserId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
+                            let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
+                            let centerHref = `/tablets?centerId=${user.centerId ?? ''}`;
                             return (
                                 <React.Fragment key={idx}>
                                     <TableRow>
-                                        <TableCell><a href={activityProgressHref}>{user.centerName}</a></TableCell>
+                                        <TableCell><a href={centerHref}>{user.centerName}</a></TableCell>
                                         <TableCell><a href={activityProgressHref}>{user.lastName}</a></TableCell>
                                         <TableCell><a href={activityProgressHref}>{user.firstName}</a></TableCell>
                                         <TableCell><a href={tabletUsersHref}>{user.tabletIdentifier}</a></TableCell>
