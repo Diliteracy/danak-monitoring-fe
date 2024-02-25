@@ -1,10 +1,19 @@
-import React, {useEffect, useState, useRef} from 'react';
-import {TableContainer, Table, TableHead, TableBody, TableRow, TableCell} from '@mui/material';
+import React, {useEffect, useRef, useState} from 'react';
+import {
+    FormControl,
+    MenuItem,
+    Select,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow
+} from '@mui/material';
 import axios from "axios";
 import './TableView.css'
 import Pagination from 'react-bootstrap/Pagination';
 import {MDBCol, MDBIcon} from "mdbreact";
-import {FormControl, MenuItem, Select, Divider} from '@mui/material';
 import '../../lib/RoleUtil'
 import CustomSelect from "../../lib/CustomSelect";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -15,7 +24,7 @@ export default function TableView(props) {
 
 
     const [userList, setUserList] = useState([])
-    const [currentPage, setCurrentPage] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(100);
     const [centerId, setCenterId] = useState('');
     const [centers, setCenters] = useState(null);
@@ -133,12 +142,18 @@ export default function TableView(props) {
         setCurrentPage(1);
     }
 
+    function getChanges(activities) {
+        if (!activities || activities.length === 0) {
+            return ""; // If activities array is empty or not provided
+        }
+        return activities.reduce((total, activity) => total + activity.lastChange, 0);
+    }
     function getActivityTime(activities) {
         if (!activities || activities.length === 0) {
             return ""; // If activities array is empty or not provided
         }
 
-        var item = activities.reduce((highestIdItem, currentItem) => {
+        const item = activities.reduce((highestIdItem, currentItem) => {
             return currentItem.id > highestIdItem.id ? currentItem : highestIdItem;
         });
         let persianDate = PersianDateUtil.getPersianDate(item.createTimeStamp);
@@ -198,15 +213,16 @@ export default function TableView(props) {
                 <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
                     <TableHead>
                         <TableRow>
-                            <TableCell className="bold-header" style={{width: '10%'}}>زمان دریافت گزارش</TableCell>
+                            <TableCell className="bold-header" style={{width: '7%'}}>تغییر</TableCell>
+                            <TableCell className="bold-header" style={{width: '11%'}}>زمان دریافت گزارش</TableCell>
                             <TableCell className="bold-header" style={{width: '15%'}}>نام مرکز</TableCell>
                             <TableCell className="bold-header" style={{width: '10%'}}>شهر یا روستای مرکز</TableCell>
                             <TableCell className="bold-header" style={{width: '10%'}}>استان مرکز</TableCell>
                             <TableCell className="bold-header" style={{width: '15%'}}>نام خانوادگی</TableCell>
                             <TableCell className="bold-header" style={{width: '15%'}}>نام</TableCell>
-                            <TableCell className="bold-header" style={{width: '7%'}}>شناسه</TableCell>
+                            <TableCell className="bold-header" style={{width: '8%'}}>شناسه</TableCell>
                             <TableCell className="bold-header" style={{width: '14%'}}>تبلت</TableCell>
-                            <TableCell className="bold-header"></TableCell> {/* Empty cell for the chevron icon */}
+                            <TableCell className="bold-header" style={{width: '5%'}}></TableCell> {/* Empty cell for the chevron icon */}
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -214,11 +230,15 @@ export default function TableView(props) {
                             let activityProgressHref = `/activity-progress?userId=${user.tabletUserId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
                             let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
                             let centerHref = `/tablets?centerId=${user.center?.id ?? ""}`;
+                            let lastChanges = getChanges(user.userActivities);
                             return (
                                 <React.Fragment key={idx}>
                                     <TableRow>
-                                        <TableCell><a
-                                            href={centerHref}>{getActivityTime(user.userActivities)}</a></TableCell>
+                                        <TableCell style={{ color: lastChanges > 0 ? 'green' : (lastChanges < 0 ? 'red' : 'inherit') }}>
+                                            {lastChanges !== 0 && (lastChanges > 0 ? '+' : '-')}
+                                            {Math.abs(lastChanges)}
+                                        </TableCell>
+                                        <TableCell>{getActivityTime(user.userActivities)}</TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.name ?? ""}</a></TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.city ?? ""}</a></TableCell>
                                         <TableCell><a href={centerHref}>{user.center?.country ?? ""}</a></TableCell>
@@ -233,10 +253,11 @@ export default function TableView(props) {
                                     {expandedRows.includes(idx) && (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={4}> {/* colspan should be adjusted according to the number of columns */}
+                                                colSpan={5}> {/* colspan should be adjusted according to the number of columns */}
                                                 <Table>
                                                     <TableHead>
                                                         <TableRow>
+                                                            <TableCell className="bold-header">تغییر از آخرین گزارش</TableCell>
                                                             <TableCell className="bold-header">نام لیست</TableCell>
                                                             <TableCell className="bold-header">مجموع
                                                                 یکانه‌ها</TableCell>
@@ -249,6 +270,10 @@ export default function TableView(props) {
                                                             .map((activity, index) => {
                                                                 return (
                                                                     <TableRow key={index}>
+                                                                        <TableCell style={{ color: activity.lastChange > 0 ? 'green' : (activity.lastChange < 0 ? 'red' : 'inherit') }}>
+                                                                            {activity.lastChange !== 0 && (activity.lastChange > 0 ? '+' : '-')}
+                                                                            {Math.abs(activity.lastChange)}
+                                                                        </TableCell>
                                                                         <TableCell>{activity.listName}</TableCell>
                                                                         <TableCell>{activity.total}</TableCell>
                                                                         <TableCell>{activity.completed}</TableCell>
