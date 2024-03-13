@@ -7,6 +7,11 @@ import {useLocation, useNavigate} from 'react-router-dom';
 import Button from "@mui/material/Button";
 import PersianDateUtil from "../../lib/PersianDateUtil";
 import {MDBIcon} from "mdbreact";
+import {Delete, History} from '@mui/icons-material'; // Import the icons you need
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 export default function TabletUsers(props) {
     const navigate = useNavigate();
 
@@ -23,6 +28,8 @@ export default function TabletUsers(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
+    const [deleteId, setDeleteId] = useState(null);
+    const [openDialog, setOpenDialog] = useState(false);
     // const todayFa =
     function handleSearchChange(event) {
         setSearchQuery(event.target.value);
@@ -32,6 +39,7 @@ export default function TabletUsers(props) {
         event.preventDefault();
         setCurrentPage(1);
     }
+
     function formatDigits(number) {
         const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
         return String(number)
@@ -105,6 +113,30 @@ export default function TabletUsers(props) {
             .catch((err) => console.log(err));
     }
 
+    const handleDeleteConfirm = async () => {
+        try {
+            // Send DELETE request to the API endpoint
+            await axios.delete(`${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${deleteId}`, {
+                headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
+                }
+            });
+
+            // If the request is successful, remove the deleted row from the table
+            setTabletUserList(prevData => prevData.filter(row => row.id !== deleteId));
+            setDeleteId(null);
+            setOpenDialog(false);
+        } catch (error) {
+            console.error('Error deleting record:', error);
+            // Handle error
+        }
+    };
+
+    const handleDeleteCancel = () => {
+        setDeleteId(null);
+        setOpenDialog(false);
+    };
+
     return (<>
         <div className="material-box material-box-green">
             <h1>کاربران تبلت</h1>
@@ -160,16 +192,45 @@ export default function TabletUsers(props) {
                             <td>{row.tablet.identifier}</td>
                             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
                             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
-                            <td><Button className="history-button" // Apply the custom CSS class
-                                        onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}
-                                        variant="contained">مشاهده سوابق</Button></td>
+                            <td>
+                                <Button
+                                    onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}
+                                    variant="contained"
+                                >
+                                    <History/>
+                                </Button>
+                                <Button
+                                    className="history-button" // Apply the custom CSS class
+                                    onClick={() => {
+                                        setDeleteId(row.id);
+                                        setOpenDialog(true);
+                                    }}
+                                    variant="contained"
+                                >
+                                    <Delete/>
+                                </Button>
+                            </td>
                         </tr>
                     );
                 })
             }
             </tbody>
+            <Dialog open={openDialog} onClose={handleDeleteCancel}>
+                <DialogTitle>تایید حذف</DialogTitle>
+                <DialogContent>
+                    آیا اطمینان دارید از حذف این مورد؟
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleDeleteCancel} color="primary">
+                        خیر
+                    </Button>
+                    <Button onClick={handleDeleteConfirm} color="secondary">
+                        پاک شود
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Table>
-        {!(firstPage===true && lastPage===true) && (
+        {!(firstPage === true && lastPage === true) && (
             <Pagination id={'pagination'} size="lg">
                 <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
                 <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
