@@ -337,7 +337,7 @@ export default function TableView(props) {
                                                                     id={`desc-${idx}`}
                                                                     rows={4} // Set the default number of rows
                                                                     rowsMax={4} // Set the maximum number of rows before the scrollbar appears
-                                                                    placeholder="Enter your text here..."
+                                                                    placeholder="توضیحات در رابطه با کاربر وارد کنید..."
                                                                     dir="rtl"
                                                                     style={{
                                                                         border: '1px solid #ccc',
