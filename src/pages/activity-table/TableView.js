@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
+    Button,
     FormControl,
     MenuItem,
     Select,
@@ -8,7 +9,12 @@ import {
     TableCell,
     TableContainer,
     TableHead,
-    TableRow
+    TableRow,
+    TextareaAutosize,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions
 } from '@mui/material';
 import axios from "axios";
 import './TableView.css'
@@ -32,7 +38,46 @@ export default function TableView(props) {
     const [searchQuery, setSearchQuery] = useState('');
     const tableRef = useRef(null);
     const [expandedRows, setExpandedRows] = useState([]);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [inputText, setInputText] = useState('');
+    const [savingIdx, setSavingIdx] = useState(null);
 
+    const handleOpenDialog = (idx,desc) => {
+        setInputText(desc);
+        setIsDialogOpen(true);
+        setSavingIdx(idx);
+    };
+
+    const handleCloseDialog = () => {
+        setIsDialogOpen(false);
+        setSavingIdx(null);
+    };
+
+    const handleSaveAndClose = () => {
+        // Call your save function here
+        handleSaveDescription(inputText, savingIdx);
+        setUserList(userList.map(user => {
+            if (user.tabletUserId === savingIdx) {
+                return { ...user, tabletUserDescription: inputText }; // Update the tabletUserDescription
+            }
+            return user;
+        }))
+        setIsDialogOpen(false);
+        setSavingIdx(null);
+    };
+
+    const handleSaveDescription = (description, userId) => {
+        axios({
+            method: 'post',
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-user-set-description/${userId}`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+            data:description
+        })
+            .then((res) => {
+
+            })
+            .catch((err) => console.log(err));
+    };
     const toggleRowExpansion = (index) => {
         if (expandedRows.includes(index)) {
             setExpandedRows(expandedRows.filter(i => i !== index));
@@ -40,7 +85,6 @@ export default function TableView(props) {
             setExpandedRows([...expandedRows, index]);
         }
     };
-
 
     let initialDay = {
         id: 30,
@@ -54,7 +98,7 @@ export default function TableView(props) {
     const daysData = [
         {
             id: 30,
-            label: '30 - سی روز گذشته',
+            label: '30 - سی روز گذشته'
         },
         {
             id: 15,
@@ -148,6 +192,7 @@ export default function TableView(props) {
         }
         return activities.reduce((total, activity) => total + activity.lastChange, 0);
     }
+
     function getActivityTime(activities) {
         if (!activities || activities.length === 0) {
             return ""; // If activities array is empty or not provided
@@ -222,7 +267,8 @@ export default function TableView(props) {
                             <TableCell className="bold-header" style={{width: '15%'}}>نام</TableCell>
                             <TableCell className="bold-header" style={{width: '8%'}}>شناسه</TableCell>
                             <TableCell className="bold-header" style={{width: '14%'}}>تبلت</TableCell>
-                            <TableCell className="bold-header" style={{width: '5%'}}></TableCell> {/* Empty cell for the chevron icon */}
+                            <TableCell className="bold-header"
+                                       style={{width: '5%'}}></TableCell> {/* Empty cell for the chevron icon */}
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -234,7 +280,8 @@ export default function TableView(props) {
                             return (
                                 <React.Fragment key={idx}>
                                     <TableRow>
-                                        <TableCell style={{ color: lastChanges > 0 ? 'green' : (lastChanges < 0 ? 'red' : 'inherit') }}>
+                                        <TableCell
+                                            style={{color: lastChanges > 0 ? 'green' : (lastChanges < 0 ? 'red' : 'inherit')}}>
                                             {lastChanges !== 0 && (lastChanges > 0 ? '+' : '-')}
                                             {Math.abs(lastChanges)}
                                         </TableCell>
@@ -257,11 +304,13 @@ export default function TableView(props) {
                                                 <Table>
                                                     <TableHead>
                                                         <TableRow>
-                                                            <TableCell className="bold-header">تغییر از آخرین گزارش</TableCell>
+                                                            <TableCell className="bold-header">تغییر از آخرین
+                                                                گزارش</TableCell>
                                                             <TableCell className="bold-header">نام لیست</TableCell>
                                                             <TableCell className="bold-header">مجموع
                                                                 یکانه‌ها</TableCell>
                                                             <TableCell className="bold-header">تکمیل شده</TableCell>
+                                                            <TableCell className="bold-header">نسخه</TableCell>
                                                         </TableRow>
                                                     </TableHead>
                                                     <TableBody>
@@ -270,16 +319,42 @@ export default function TableView(props) {
                                                             .map((activity, index) => {
                                                                 return (
                                                                     <TableRow key={index}>
-                                                                        <TableCell style={{ color: activity.lastChange > 0 ? 'green' : (activity.lastChange < 0 ? 'red' : 'inherit') }}>
+                                                                        <TableCell
+                                                                            style={{color: activity.lastChange > 0 ? 'green' : (activity.lastChange < 0 ? 'red' : 'inherit')}}>
                                                                             {activity.lastChange !== 0 && (activity.lastChange > 0 ? '+' : '-')}
                                                                             {Math.abs(activity.lastChange)}
                                                                         </TableCell>
                                                                         <TableCell>{activity.listName}</TableCell>
                                                                         <TableCell>{activity.total}</TableCell>
                                                                         <TableCell>{activity.completed}</TableCell>
+                                                                        <TableCell>{activity.version !== null ? activity.version : ""}</TableCell>
                                                                     </TableRow>
                                                                 );
                                                             })}
+                                                        <TableRow>
+                                                            <TableCell colSpan={10}>
+                                                                <TextareaAutosize
+                                                                    id={`desc-${idx}`}
+                                                                    rows={4} // Set the default number of rows
+                                                                    rowsMax={4} // Set the maximum number of rows before the scrollbar appears
+                                                                    placeholder="Enter your text here..."
+                                                                    dir="rtl"
+                                                                    style={{
+                                                                        border: '1px solid #ccc',
+                                                                        outline: '2px solid #ccc',
+                                                                        outlineOffset: '2px',
+                                                                        borderRadius: '4px',
+                                                                        padding: '0.5rem',
+                                                                        width: '100%',
+                                                                        resize: 'vertical', overflow: 'auto'
+                                                                    }}
+                                                                    value={user.tabletUserDescription}
+                                                                />
+                                                                <Button variant="contained" color="secondary" onClick={() => handleOpenDialog(user.tabletUserId,user.tabletUserDescription)}>
+                                                                    اضافه کردن توضیحات
+                                                                </Button>
+                                                            </TableCell>
+                                                        </TableRow>
                                                     </TableBody>
                                                 </Table>
                                             </TableCell>
@@ -291,7 +366,35 @@ export default function TableView(props) {
                     </TableBody>
                 </Table>
             </TableContainer>
-
+            <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth:'800px'}}>
+                <DialogTitle>Enter Text</DialogTitle>
+                <DialogContent>
+                    <TextareaAutosize
+                        multiline
+                        dir="rtl"
+                        rows={4}
+                        maxRows={5}
+                        placeholder="Enter your text here..."
+                        style={{ width: '100%',
+                            minWidth:'400px',
+                            margin:'5px',
+                            border: '1px solid #ccc',
+                            outline: '2px solid #ccc',
+                            outlineOffset: '2px',
+                            borderRadius: '4px'}}
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCloseDialog} color="primary">
+                        Cancel
+                    </Button>
+                    <Button onClick={handleSaveAndClose} color="primary">
+                        Save
+                    </Button>
+                </DialogActions>
+            </Dialog>
             {
                 totalPages > 1 && (
                     <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
