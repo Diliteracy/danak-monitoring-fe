@@ -367,14 +367,14 @@ export default function TableView(props) {
                 </Table>
             </TableContainer>
             <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth:'800px'}}>
-                <DialogTitle>Enter Text</DialogTitle>
+                <DialogTitle>متن توضیح</DialogTitle>
                 <DialogContent>
                     <TextareaAutosize
                         multiline
                         dir="rtl"
                         rows={4}
                         maxRows={5}
-                        placeholder="Enter your text here..."
+                        placeholder="توضیحات در رابطه با کاربر وارد کنید..."
                         style={{ width: '100%',
                             minWidth:'400px',
                             margin:'5px',
@@ -388,10 +388,10 @@ export default function TableView(props) {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleCloseDialog} color="primary">
-                        Cancel
+                        لغو
                     </Button>
                     <Button onClick={handleSaveAndClose} color="primary">
-                        Save
+                        اعمال
                     </Button>
                 </DialogActions>
             </Dialog>
