@@ -9,12 +9,44 @@ import axios from "axios";
 import AlertUtil from "../../lib/AlertUtil";
 import Button from "@mui/material/Button";
 import {useNavigate} from "react-router-dom";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@material-ui/core/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
 
 export default function ListCenter(props) {
     const navigate = useNavigate();
     const [centerList, setCenterList] = useState([])
     const [editingIndex, setEditingIndex] = useState(-1); // Track the index of the row being edited
     const [editedValue, setEditedValue] = useState(""); // Track the edited value
+    const [deleteCenterOpen, setDeleteCenterOpen] = useState(false);
+    const [deleteCenterId, setCenterDeleteId] = useState(null);
+
+    const handleDeleteCenterOpen = (id) => {
+        setCenterDeleteId(id);
+        setDeleteCenterOpen(true);
+    };
+    const deleteCenterHandleClose = () => {
+        setDeleteCenterOpen(false);
+    };
+    const deleteCenterHandleDelete = () => {
+        // Send the DELETE request to the specified URL
+        // You can use fetch or any other library for making API calls
+        if (deleteCenterId) {
+            axios({
+                method: 'DELETE',
+                url: `${process.env.REACT_APP_API_URL}/api/centers/${deleteCenterId}`,
+                headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+            }).then(response => {
+                refreshProjectList();
+            }).catch(error => {
+                console.error('Error fetching data:', error);
+            });
+        }
+        // Close the confirmation dialog
+        deleteCenterHandleClose();
+    };
+
     const [state, setState] = useState({
         open: false,
         alertMessage: 'مشکلی در ثبت پیش آمد!',
@@ -114,7 +146,13 @@ export default function ListCenter(props) {
                     <td>{row.country}</td>
                     <td>{row.city}</td>
                     <td>{row.tabletCount}</td>
-                    <td>{row.tabletCount>0 && <Button  onClick={() => navigate(`/tablets?centerId=${row.id}`)} variant="contained">مشاهده تبلت‌ها</Button>}</td>
+                    <td>
+                        {row.tabletCount > 0 ? (
+                            <Button onClick={() => navigate(`/tablets?centerId=${row.id}`)} variant="contained">مشاهده تبلت‌ها</Button>
+                        ) : (
+                            <Button  className="history-button" onClick={()=>handleDeleteCenterOpen(row.id)} variant="contained">حذف مرکز</Button>
+                        )}
+                    </td>
                     <td>
                         {editingIndex === idx ? (
                             <button onClick={() => handleSaveClick(idx,row.id)}><SaveIcon /></button>
@@ -126,6 +164,21 @@ export default function ListCenter(props) {
             ))}
             </tbody>
         </Table>
+        <Dialog open={deleteCenterOpen} onClose={deleteCenterHandleClose}>
+            <DialogContent>
+                <DialogContentText>
+                    آیا از حذف این رابطه اطمینان دارید؟
+                </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={deleteCenterHandleClose} color="primary">
+                    خیر
+                </Button>
+                <Button  onClick={deleteCenterHandleDelete}  color="primary">
+                    بله
+                </Button>
+            </DialogActions>
+        </Dialog>
         <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
             open={open}
