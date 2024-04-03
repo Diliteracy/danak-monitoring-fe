@@ -49,7 +49,12 @@ export default function Tablets(props) {
             url: `${process.env.REACT_APP_API_URL}/api/centers-panel?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
-            setCenters(response.data);
+            const updatedCenters = [{
+                "id": 0,
+                "name": "بدون مرکز"
+            }
+                , ...response.data]; // Add 'no center' item to the response data
+            setCenters(updatedCenters);
             setDialogOpen(true);
         }).catch(error => {
             console.error('Error fetching data:', error);
@@ -63,9 +68,7 @@ export default function Tablets(props) {
     const handleDialogConfirm = () => {
         setCenter(null);
         const updatedRow = {
-            ...selectedRow, center: {
-                id: center.id
-            }
+            ...selectedRow, center: center.id === 0 ? null : {id: center.id}
         };
 
         // Send a put request to update the user's first name
@@ -221,7 +224,7 @@ export default function Tablets(props) {
                     <CustomSelect
                         options={centers.map(item => ({
                             id: item.id,
-                            label: `${item.name} ${item.country} - ${item.city}`
+                            label: item.id === 0 ? item.name : `${item.name} ${item.country} - ${item.city}`
                         }))}
                         value={center}
                         onChange={setCenter}
