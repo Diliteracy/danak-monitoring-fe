@@ -84,7 +84,7 @@ export default function CenterDonor(props) {
         setDonor(null);
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/centers`,
+            url: `${process.env.REACT_APP_API_URL}/api/centers-panel?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
             setCenters(response.data);
