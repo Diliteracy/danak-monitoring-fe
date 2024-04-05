@@ -13,6 +13,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
+import CenterRow from "./CenterRow";
 
 export default function ListCenter(props) {
     const navigate = useNavigate();
@@ -124,43 +125,24 @@ export default function ListCenter(props) {
                 <th>استان</th>
                 <th>شهر یا روستا</th>
                 <th>تعداد تبلت</th>
-                <th></th>
-                <th></th>
+                <th>عملیات</th>
+                <th>ویرایش نام</th>
             </tr>
             </thead>
             <tbody>
             {centerList.map((row, idx) => (
-                <tr key={idx}>
-                    <td>{row.id}</td>
-                    <td>
-                        {editingIndex === idx ? (
-                            <input
-                                type="text"
-                                value={editedValue}
-                                onChange={(e) => setEditedValue(e.target.value)}
-                            />
-                        ) : (
-                            row.name
-                        )}
-                    </td>
-                    <td>{row.country}</td>
-                    <td>{row.city}</td>
-                    <td>{row.tabletCount}</td>
-                    <td>
-                        {row.tabletCount > 0 ? (
-                            <Button onClick={() => navigate(`/tablets?centerId=${row.id}`)} variant="contained">مشاهده تبلت‌ها</Button>
-                        ) : (
-                            <Button  className="history-button" onClick={()=>handleDeleteCenterOpen(row.id)} variant="contained">حذف مرکز</Button>
-                        )}
-                    </td>
-                    <td>
-                        {editingIndex === idx ? (
-                            <button onClick={() => handleSaveClick(idx,row.id)}><SaveIcon /></button>
-                        ) : (
-                            <button onClick={() => handleEditClick(idx, row.name)}><EditIcon /></button>
-                        )}
-                    </td>
-                </tr>
+                <CenterRow
+                    key={idx}
+                    row={row}
+                    idx={idx}
+                    editingIndex={editingIndex}
+                    editedValue={editedValue}
+                    setEditedValue={setEditedValue}
+                    navigate={navigate}
+                    handleDeleteCenterOpen={handleDeleteCenterOpen}
+                    handleEditClick={handleEditClick}
+                    handleSaveClick={handleSaveClick}
+                />
             ))}
             </tbody>
         </Table>

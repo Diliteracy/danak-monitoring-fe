@@ -12,9 +12,9 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import TabletRow from "../tablets/TabletRow";
+import TabletUserRow from "./TabletUserRow";
 export default function TabletUsers(props) {
-    const navigate = useNavigate();
-
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const tabletId = queryParams.get('tabletId');
@@ -38,17 +38,6 @@ export default function TabletUsers(props) {
     function handleSearchSubmit(event) {
         event.preventDefault();
         setCurrentPage(1);
-    }
-
-    function formatDigits(number) {
-        const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-        return String(number)
-            .padStart(2, '0')
-            .replace(/[0-9]/g, (digit) => digits[parseInt(digit)]);
-    }
-
-    function getDateFormat(uDate, option) {
-        return new Intl.DateTimeFormat('fa-IR', option).format(uDate);
     }
 
     useEffect(() => {
@@ -176,41 +165,22 @@ export default function TabletUsers(props) {
                 <th>شناسه داخلی</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
-                <th></th>
+                <th>عملیات</th>
             </tr>
             </thead>
             <tbody>
             {
                 tabletUserList.map((row, idx) => {
-                    let persianDate = PersianDateUtil.getPersianDate(row.createTimeStamp);
                     return (
-                        <tr key={idx}>
-                            <td>{row.id}</td>
-                            <td>{row.firstName}</td>
-                            <td>{row.lastName}</td>
-                            <td>{row.tablet.name}</td>
-                            <td>{row.tablet.identifier}</td>
-                            <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
-                            <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
-                            <td>
-                                <Button
-                                    onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}
-                                    variant="contained"
-                                >
-                                    <History/>
-                                </Button>
-                                <Button
-                                    className="history-button" // Apply the custom CSS class
-                                    onClick={() => {
-                                        setDeleteId(row.id);
-                                        setOpenDialog(true);
-                                    }}
-                                    variant="contained"
-                                >
-                                    <Delete/>
-                                </Button>
-                            </td>
-                        </tr>
+                        <TabletUserRow
+                            key={idx}
+                            row={row}
+                            persianDate={PersianDateUtil.getPersianDate(row.createTimeStamp)}
+                            handleArchiveClick={() => {
+                                setDeleteId(row.id);
+                                setOpenDialog(true);
+                            }}
+                        />
                     );
                 })
             }

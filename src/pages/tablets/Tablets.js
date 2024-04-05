@@ -11,9 +11,9 @@ import DialogActions from '@mui/material/DialogActions';
 import {MDBIcon} from "mdbreact";
 import CustomSelect from "../../lib/CustomSelect";
 import FormControl from "@mui/material/FormControl";
+import TabletRow from "./TabletRow";
 
 export default function Tablets(props) {
-    const navigate = useNavigate();
     const [tabletList, setTabletList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
@@ -178,30 +178,17 @@ export default function Tablets(props) {
                 <th>مدل</th>
                 <th>تعداد کاربران ثبت شده</th>
                 <th>نام مرکز</th>
-                <th></th>
-                <th></th>
+                <th>عملیات</th>
             </tr>
             </thead>
             <tbody>
             {
                 tabletList.map((row, idx) => (
-                    <tr key={idx}>
-                        <td>{row.id}</td>
-                        <td>{row.name}</td>
-                        <td>{row.identifier}</td>
-                        <td>{row.model}</td>
-                        <td>{row.numberOfUsers}</td>
-                        <td>{row.center ? (row.center.name + ' - ' + row.center.city + ' - ' + row.center.country) : ''}</td>
-                        <td>{row.numberOfUsers > 0 &&
-                            <Button
-                                onClick={() => navigate(`/tablet-users?tabletId=${row.id}&aid=${row.name}&ide=${row.identifier ?? ''}`)}
-                                variant="contained">مشاهده
-                                کاربران</Button>}</td>
-                        <td><Button className="history-button"
-                                    onClick={() => handleDialogClick(row)}
-                                    variant="contained">تخصیص به مرکز</Button>
-                        </td>
-                    </tr>
+                            <TabletRow
+                                key={idx}
+                                row={row}
+                                handleDialogClick={handleDialogClick}
+                            />
                 ))
             }
             </tbody>
