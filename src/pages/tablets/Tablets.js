@@ -3,7 +3,7 @@ import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
 import Button from '@mui/material/Button';
-import {useLocation, useNavigate} from "react-router-dom";
+import {useLocation} from "react-router-dom";
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -12,6 +12,8 @@ import {MDBIcon} from "mdbreact";
 import CustomSelect from "../../lib/CustomSelect";
 import FormControl from "@mui/material/FormControl";
 import TabletRow from "./TabletRow";
+import {TextareaAutosize} from "@mui/material";
+import {assignTabletId} from "./api/TabletAPI";
 
 export default function Tablets(props) {
     const [tabletList, setTabletList] = useState([])
@@ -22,6 +24,7 @@ export default function Tablets(props) {
     const [lastPage, setLastPage] = useState(false);
     const [centers, setCenters] = useState([]);
     const [center, setCenter] = useState(null);
+    const [inputTabletText, setInputTabletText] = useState('');
 
     const [selectedRow, setSelectedRow] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -31,7 +34,8 @@ export default function Tablets(props) {
     const centerId = queryParams.get('centerId');
 
 
-    const [dialogOpen, setDialogOpen] = useState(false);
+    const [centerDialogOpen, setCenterDialogOpen] = useState(false);
+    const [tabletDialogOpen, setTabletDialogOpen] = useState(false);
 
     function handleSearchChange(event) {
         setSearchQuery(event.target.value);
@@ -42,7 +46,12 @@ export default function Tablets(props) {
         setCurrentPage(1);
     }
 
-    const handleDialogClick = (row) => {
+    const handleTabletSaveAndClose = async () => {
+        await assignTabletId(selectedRow.id, inputTabletText);
+        setTabletDialogOpen(false);
+        getTabletLists(centerId);
+    }
+    const handleCenterDialogClick = (row) => {
         setSelectedRow(row);
         axios({
             method: 'get',
@@ -52,20 +61,22 @@ export default function Tablets(props) {
             const updatedCenters = [{
                 "id": 0,
                 "name": "بدون مرکز"
-            }
-                , ...response.data]; // Add 'no center' item to the response data
+            }, ...response.data]; // Add 'no center' item to the response data
             setCenters(updatedCenters);
-            setDialogOpen(true);
+            setCenterDialogOpen(true);
         }).catch(error => {
             console.error('Error fetching data:', error);
         });
 
     };
-    const handleDialogClose = () => {
-        setDialogOpen(false);
+    const handleCenterDialogClose = () => {
+        setCenterDialogOpen(false);
+    };
+    const handleTabletDialogClose = () => {
+        setTabletDialogOpen(false);
     };
 
-    const handleDialogConfirm = () => {
+    const handleCenterDialogConfirm = () => {
         setCenter(null);
         const updatedRow = {
             ...selectedRow, center: center.id === 0 ? null : {id: center.id}
@@ -83,7 +94,7 @@ export default function Tablets(props) {
         }).then((res) => {
             getTabletLists(centerId);
         });
-        setDialogOpen(false);
+        setCenterDialogOpen(false);
     };
 
     useEffect(() => {
@@ -184,11 +195,16 @@ export default function Tablets(props) {
             <tbody>
             {
                 tabletList.map((row, idx) => (
-                            <TabletRow
-                                key={idx}
-                                row={row}
-                                handleDialogClick={handleDialogClick}
-                            />
+                    <TabletRow
+                        key={idx}
+                        row={row}
+                        handleTabletDialogClick={(row) => {
+                            setInputTabletText(row.identifier);
+                            setTabletDialogOpen(true);
+                            setSelectedRow(row);
+                        }}
+                        handleCenterDialogClick={handleCenterDialogClick}
+                    />
                 ))
             }
             </tbody>
@@ -204,7 +220,7 @@ export default function Tablets(props) {
                                  onClick={() => handlePageChange(totalPages)}/>
             </Pagination>
         )}
-        <Dialog open={dialogOpen} onClose={handleDialogClose} fullWidth maxWidth="md">
+        <Dialog open={centerDialogOpen} onClose={handleCenterDialogClose} fullWidth maxWidth="md">
             <DialogTitle>تخصیص مرکز</DialogTitle>
             <DialogContent>
                 <FormControl fullWidth margin="dense">
@@ -220,11 +236,38 @@ export default function Tablets(props) {
                 </FormControl>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleDialogConfirm} color="primary">
+                <Button onClick={handleCenterDialogConfirm} color="primary">
                     تایید
                 </Button>
-                <Button onClick={handleDialogClose} color="secondary">
+                <Button onClick={handleCenterDialogClose} color="secondary">
                     لغو
+                </Button>
+            </DialogActions>
+        </Dialog>
+        <Dialog open={tabletDialogOpen} onClose={handleTabletDialogClose} style={{minWidth: '800px'}}>
+            <DialogTitle>شناسه داخلی</DialogTitle>
+            <DialogContent>
+                <TextareaAutosize
+                    placeholder="شناسه داخلی را وارد کنید..."
+                    style={{
+                        width: '100%',
+                        minWidth: '400px',
+                        margin: '5px',
+                        border: '1px solid #ccc',
+                        outline: '2px solid #ccc',
+                        outlineOffset: '2px',
+                        borderRadius: '4px'
+                    }}
+                    value={inputTabletText}
+                    onChange={(e) => setInputTabletText(e.target.value)}
+                />
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={handleTabletDialogClose} color="primary">
+                    لغو
+                </Button>
+                <Button onClick={handleTabletSaveAndClose} color="primary">
+                    اعمال
                 </Button>
             </DialogActions>
         </Dialog>

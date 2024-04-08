@@ -4,8 +4,9 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import HubIcon from "@mui/icons-material/Hub";
 import RememberMeIcon from "@mui/icons-material/RememberMe";
 import {useNavigate} from "react-router-dom";
+import {NumbersOutlined} from "@mui/icons-material";
 
-const TabletRow = ({row, key, handleDialogClick}) => {
+const TabletRow = ({row, key, handleTabletDialogClick, handleCenterDialogClick}) => {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState(null);
 
@@ -41,19 +42,28 @@ const TabletRow = ({row, key, handleDialogClick}) => {
                             handleClose();
                         }}>
                             <ListItemIcon>
-                                <RememberMeIcon />
+                                <RememberMeIcon/>
                             </ListItemIcon>
-                            <ListItemText primary="مشاهده کاربران در این تبلت" />
+                            <ListItemText primary="مشاهده کاربران در این تبلت"/>
                         </MenuItem>
                     }
                     <MenuItem onClick={() => {
-                        handleDialogClick(row);
+                        handleCenterDialogClick(row);
                         handleClose();
                     }}>
                         <ListItemIcon>
-                            <HubIcon />
+                            <HubIcon/>
                         </ListItemIcon>
-                        <ListItemText primary="تخصیص به مرکز" />
+                        <ListItemText primary="تخصیص به مرکز"/>
+                    </MenuItem>
+                    <MenuItem onClick={()=> {
+                        handleTabletDialogClick(row);
+                        handleClose();
+                    }}>
+                        <ListItemIcon>
+                            <NumbersOutlined/>
+                        </ListItemIcon>
+                        <ListItemText primary="تعیین شناسه داخلی"/>
                     </MenuItem>
                 </Menu>
             </td>
