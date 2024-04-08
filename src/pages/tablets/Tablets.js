@@ -174,20 +174,6 @@ export default function Tablets(props) {
         <div className="material-box material-box-green">
             <h1>لیست تبلت ها</h1>
         </div>
-        <Select
-            style={{ marginLeft:10,maxWidth:200}}
-            value={identifierSpecified}
-            onChange={handleIdentifierSpecifiedChange}
-            displayEmpty
-        >
-            <MenuItem disabled value="">
-                <em>فیلتر شناسه تبلت‌ها</em>
-            </MenuItem>
-            <MenuItem value="-1">همه</MenuItem>
-            <MenuItem value="1">دارای شناسه</MenuItem>
-            <MenuItem value="0">فاقد شناسه</MenuItem>
-        </Select>
-
         <div style={{margin: 10}} className="input-group md-form form-sm form-1 pl-0">
 
                         <span className="input-group-text purple lighten-3" id="basic-text1">
@@ -203,6 +189,20 @@ export default function Tablets(props) {
                 onSubmit={handleSearchSubmit}
             />
         </div>
+
+        <Select
+            style={{ marginLeft:10,maxWidth:400}}
+            value={identifierSpecified}
+            onChange={handleIdentifierSpecifiedChange}
+            displayEmpty
+        >
+            <MenuItem disabled value="">
+                <em>فیلتر شناسه تبلت‌ها</em>
+            </MenuItem>
+            <MenuItem value="-1">همه</MenuItem>
+            <MenuItem value="1">دارای شناسه</MenuItem>
+            <MenuItem value="0">فاقد شناسه</MenuItem>
+        </Select>
 
         <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
