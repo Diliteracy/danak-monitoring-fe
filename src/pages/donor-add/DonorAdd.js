@@ -1,225 +1,240 @@
+// DonorAdd.js
 import './DonorAdd.css';
 import * as React from 'react';
 import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import Input from '@mui/material/Input';
 import Button from '@mui/material/Button';
-import InputLabel from '@mui/material/InputLabel';
-import InputAdornment from '@mui/material/InputAdornment';
-import FormHelperText from '@mui/material/FormHelperText';
-import FormControl from '@mui/material/FormControl';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import {useState} from "react";
-import axios from 'axios';
 import Snackbar from "@mui/material/Snackbar";
-import {useNavigate} from "react-router-dom";
 import Alert from '@mui/material/Alert';
+import FormField from './FormField';
+import {registerDonor} from "./api/DonorAddAPI";
+import {validateEmail} from "../../lib/Validator";
+import CustomSelect from "../../lib/CustomSelect";
+import FormControl from "@mui/material/FormControl";
 
 export default function DonorAdd(props) {
-    const navigate = useNavigate();
-    const [showPassword, setShowPassword] = React.useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
-    const [name, setName] = useState(props?.value ?? '');
-    const [isValidName, setIsValidName] = useState(true);
-    const [familyName, setFamilyName] = useState(props?.value ?? '');
-    const [isValidFamilyName, setIsValidFamilyName] = useState(true);
-
-    const [password, setPassword] = useState(props?.value ?? '');
-    const [confirmPassword, setConfirmPassword] = useState(props?.value ?? '');
-    const [email, setEmail] = useState(props?.value ?? '');
-    const [isValidEmail, setIsValidEmail] = useState(true);
-    const [isValidPassword, setIsValidPassword] = useState(true);
-    const [city, setCity] = useState(props?.value ?? '');
-    const [isValidCity, setIsValidCity] = useState(true);
-    const [country, setCountry] = useState(props?.value ?? '');
-    const [isValidCountry, setIsValidCountry] = useState(true);
-    const [state, setState] = useState({
-        open: false,
-        alertMessage: 'مشکلی در ثبت پیش آمد!'
+    const [formData, setFormData] = React.useState({
+        user:{
+            name: props?.value ?? '',
+            familyName: props?.value ?? '',
+            password: props?.value ?? '',
+            email: props?.value ?? ''
+        },
+        city: props?.value ?? '',
+        country: props?.value ?? '',
+        workPlacePhone: props?.value ?? '',
+        workPlace: props?.value ?? '',
+        nationalCode: props?.value ?? '',
+        education: props?.value ?? '',
+        // educationType: props?.value ?? '',
+        occupation: props?.value ?? ''
     });
-    const {open, alertMessage} = state;
-    const handleClose = () => {
-        setState({...state, open: false});
-    };
-    const handleClickShowPassword = () => setShowPassword((show) => !show);
-    const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
-        event.preventDefault();
-    };
-    const handleClickShowConfirmPassword = () => setShowConfirmPassword((show) => !show);
-    const handleMouseDownConfirmPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
-        event.preventDefault();
+
+    const [formErrors, setFormErrors] = React.useState({});
+    const [openSnackbar, setOpenSnackbar] = React.useState(false);
+    const [alertMessage, setAlertMessage] = React.useState('');
+
+    const handleChange = (e) => {
+        const {name, value} = e.target;
+        setFormData({...formData, [name]: value});
     };
 
-    function handleClick() {
-        var proceed = true;
-        if (name == "") {
-            setIsValidName(false);
-            proceed = false;
-        } else setIsValidName(true)
-        if (familyName == "") {
-            setIsValidFamilyName(false)
-            proceed = false;
-        } else setIsValidFamilyName(true)
-        if (password == "" || confirmPassword == "" || password != confirmPassword) {
-            setIsValidPassword(false)
-            proceed = false;
-        } else setIsValidPassword(true)
-        if (country == "") {
-            setIsValidCountry(false)
-            proceed = false;
-        } else setIsValidCountry(true)
-        if (city == "") {
-            setIsValidCity(false);
-            proceed = false;
-        } else setIsValidCity(true)
-        // Regular expression for basic email validation
-        const emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    const handleCloseSnackbar = () => {
+        setOpenSnackbar(false);
+    };
 
-        if (email.match(emailPattern)) {
-            // Email is valid
-            setIsValidEmail(true);
-            // Perform your submit logic here
-        } else {
-            // Email is invalid
-            setIsValidEmail(false);
-            proceed = false;
+    const handleSubmit = async () => {
+        const errors = {};
+        Object.keys(formData).forEach((key) => {
+            if (!formData[key]) {
+                errors[key] = true;
+            }
+        });
+        if (!validateEmail(formData.email)) {
+            errors.email = true;
         }
-        if (!proceed) return;
-        // Replace with your actual data
-        const requestData = {
-            name: '',
-            city: city,
-            country: country,
-            user: {
-                login: email,
-                email: email,
-                password: password,
-                firstName: name,
-                lastName: familyName,
-            },
-        };
-        const url = `${process.env.REACT_APP_API_URL}/api/donors/register`;
+        if (formData.password !== formData.confirmPassword) {
+            errors.confirmPassword = true;
+        }
+        console.log(errors);
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            return;
+        }
 
-        const headers = {
-            'accept': '*/*',
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${sessionStorage.getItem('TOKEN')}`,
-        };
-        axios.post(url, requestData, {headers})
-            .then(response => {
-                navigate("/panel");
-            })
-            .catch(error => {
-                setState({
-                    open: true,
-                    alertMessage: getAlertMessage(error.response.status)
-                });
-            });
-    }
+        try {
+            await registerDonor(formData); // Assuming registerDonor is an async function
+            // Redirect or show success message
+        } catch (error) {
+            setAlertMessage(getAlertMessage(error.response?.status));
+            setOpenSnackbar(true);
+        }
+    };
 
-    function getAlertMessage(status) {
-        if (status === 500)
-            return "مشکلی از سمت سرور پیش آمده!";
-        else if (status === 502)
-            return "ارتباط با سرور برقرار نشد!";
-        else if (status === 400)
-            return "چنین ایمیلی قبلا ثبت شده!";
-        return "مشکلی در ثبت پیش آمد!";
-    }
+    const getAlertMessage = (status) => {
+        switch (status) {
+            case 500:
+                return "مشکلی از سمت سرور پیش آمده!";
+            case 502:
+                return "ارتباط با سرور برقرار نشد!";
+            case 400:
+                return "چنین ایمیلی قبلا ثبت شده!";
+            default:
+                return "مشکلی در ثبت پیش آمد!";
+        }
+    };
 
-    return (<>
-        <div className="material-box material-box-green">
-            <h1>ثبت مدیر جدید</h1>
-        </div>
-        <Box sx={{width: '999999px', maxWidth: '100%',}}>
-            <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidName}>
-                <InputLabel htmlFor="my-input">نام</InputLabel>
-                <Input id="my-input" onInput={e => setName(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام مدیر مرکز</FormHelperText>
-            </FormControl>
-            <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidFamilyName}>
-                <InputLabel htmlFor="my-input">نام خانوادگی</InputLabel>
-                <Input id="my-input" onInput={e => setFamilyName(e.target.value)} aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">نام خانوادگی مدیر مرکز</FormHelperText>
-            </FormControl>
-            <br/>
-            <FormControl sx={{m: 1, width: '20%'}} variant="standard" error={!isValidPassword}>
-                <InputLabel htmlFor="standard-adornment-password">رمز عبور</InputLabel>
-                <Input
-                    id="standard-adornment-password"
-                    type={showPassword ? 'text' : 'password'}
-                    onInput={e => setPassword(e.target.value)}
-                    startAdornment={
-                        <InputAdornment position="start">
-                            <IconButton
-                                aria-label="toggle password visibility"
-                                onClick={handleClickShowPassword}
-                                onMouseDown={handleMouseDownPassword}
-                            >
-                                {showPassword ? <VisibilityOff/> : <Visibility/>}
-                            </IconButton>
-                        </InputAdornment>
-                    }
+    return (
+        <>
+            <div className="material-box material-box-green">
+                <h1>ثبت مدیر جدید</h1>
+            </div>
+            <Box sx={{width: '999999px', maxWidth: '100%',}}>
+                <FormField
+                    label="نام"
+                    name="name"
+                    value={formData.name}
+                    error={formErrors.name}
+                    handleChange={handleChange}
                 />
-            </FormControl>
-            <FormControl sx={{m: 1, width: '20%'}} variant="standard" error={!isValidPassword}>
-                <InputLabel htmlFor="standard-adornment-password">تکرار رمز عبور</InputLabel>
-                <Input
-                    id="standard-adornment-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    onInput={e => setConfirmPassword(e.target.value)}
-                    startAdornment={
-                        <InputAdornment position="start">
-                            <IconButton
-                                aria-label="toggle password visibility"
-                                onClick={handleClickShowConfirmPassword}
-                                onMouseDown={handleMouseDownConfirmPassword}
-                            >
-                                {showConfirmPassword ? <VisibilityOff/> : <Visibility/>}
-                            </IconButton>
-                        </InputAdornment>
-                    }
+                <FormField
+                    label="نام خانوادگی"
+                    name="familyName"
+                    value={formData.familyName}
+                    error={formErrors.familyName}
+                    handleChange={handleChange}
                 />
-            </FormControl>
-            <br/>
+                <br/>
+                <FormField
+                    label="رمز عبور"
+                    name="password"
+                    type="password"
+                    value={formData.password}
+                    error={formErrors.password}
+                    handleChange={handleChange}
+                />
+                <FormField
+                    label="تکرار رمز عبور"
+                    name="confirmPassword"
+                    type="password"
+                    value={formData.confirmPassword}
+                    error={formErrors.confirmPassword}
+                    handleChange={handleChange}
+                />
+                <br/>
+                <FormField
+                    label="تلفن"
+                    name="workPlacePhone"
+                    value={formData.workPlacePhone}
+                    error={formErrors.workPlacePhone}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
+                <br/>
+                <FormField
+                    label="آدرس ایمیل"
+                    name="email"
+                    value={formData.email}
+                    error={formErrors.email}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
+                <br/>
+                <FormField
+                    label="استان"
+                    name="country"
+                    value={formData.country}
+                    error={formErrors.country}
+                    handleChange={handleChange}
+                />
+                <FormField
+                    label="شهر"
+                    name="city"
+                    value={formData.city}
+                    error={formErrors.city}
+                    handleChange={handleChange}
+                />
+                <br/>
+                <FormField
+                    label="آدرس"
+                    name="workPlace"
+                    value={formData.workPlace}
+                    error={formErrors.workPlace}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
+                <br/>
+                <FormField
+                    label="کد ملی"
+                    name="nationalCode"
+                    value={formData.nationalCode}
+                    error={formErrors.nationalCode}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
+                <br/>
+                <FormControl sx={{width: '9999999px', maxWidth: '42%', margin: 1}}>
+                    <CustomSelect
+                        options={
+                            [
+                                {
+                                    label: 'متوسطه اول',
+                                    enumName:'SCHOOL'
+                                },
+                                {
+                                    label: 'متوسطه دوم',
+                                    enumName:'HIGH_SCHOOL'
+                                },
+                                {
+                                    label: 'فوق لیسانس',
+                                    enumName:'MASTERS'
+                                },
+                                {
+                                    label: 'دکترا',
+                                    enumName:'PHD'
+                                }
+                            ]
+                        }
+                        onChange={(item) => {
 
-            <FormControl sx={{width: '9999999px', maxWidth: '42%'}} error={!isValidEmail}>
-                <InputLabel htmlFor="my-input">آدرس ایمیل</InputLabel>
-                <Input id="my-input" value={email} onInput={e => setEmail(e.target.value)}
-                       aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">این آدرس به عنوان نام کاربری استفاده میشود</FormHelperText>
-            </FormControl>
-            <br/>
+                        }}
+                        label="مقطع تحصیلی"
+                    />
+                </FormControl>
+                <br/>
+                <FormField
+                    label="رشته تحصیلی"
+                    name="education"
+                    value={formData.education}
+                    error={formErrors.education}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
+                <br/>
+                <FormField
+                    label="شغل"
+                    name="occupation"
+                    value={formData.occupation}
+                    error={formErrors.occupation}
+                    handleChange={handleChange}
+                    maxWidth='42%'
+                />
 
-            <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCountry}>
-                <InputLabel htmlFor="my-input">استان</InputLabel>
-                <Input id="my-input" onInput={e => setCountry(e.target.value)}
-                       aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">استان مدیر مرکز</FormHelperText>
-            </FormControl>
-
-            <FormControl sx={{width: '9999999px', maxWidth: '20%', margin: 1}} error={!isValidCity}>
-                <InputLabel htmlFor="my-input">شهر</InputLabel>
-                <Input id="my-input" onInput={e => setCity(e.target.value)}
-                       aria-describedby="my-helper-text"/>
-                <FormHelperText id="my-helper-text">شهر مدیر مرکز</FormHelperText>
-            </FormControl>
-            <br/>
-            <br/>
-            <Button onClick={handleClick} variant="contained">
-                ثبت مدیر مرکز
-            </Button>
-        </Box>
-        <Snackbar
-            anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
-            open={open}
-            onClose={handleClose}
-            key={'bottom' + 'left'}
-        >
-            <Alert onClose={handleClose} severity="error" sx={{width: '100%'}}>
-                {alertMessage}
-            </Alert>
-        </Snackbar>
-    </>)
+                <br/>
+                <br/>
+                <Button onClick={handleSubmit} variant="contained">
+                    ثبت مدیر مرکز
+                </Button>
+            </Box>
+            <Snackbar
+                anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
+                open={openSnackbar}
+                onClose={handleCloseSnackbar}
+                key={'bottom' + 'left'}
+            >
+                <Alert onClose={handleCloseSnackbar} severity="error" sx={{width: '100%'}}>
+                    {alertMessage}
+                </Alert>
+            </Snackbar>
+        </>
+    );
 }
