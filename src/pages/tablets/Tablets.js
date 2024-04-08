@@ -12,7 +12,7 @@ import {MDBIcon} from "mdbreact";
 import CustomSelect from "../../lib/CustomSelect";
 import FormControl from "@mui/material/FormControl";
 import TabletRow from "./TabletRow";
-import {TextareaAutosize} from "@mui/material";
+import {MenuItem, Select, TextareaAutosize} from "@mui/material";
 import {assignTabletId} from "./api/TabletAPI";
 
 export default function Tablets(props) {
@@ -25,6 +25,7 @@ export default function Tablets(props) {
     const [centers, setCenters] = useState([]);
     const [center, setCenter] = useState(null);
     const [inputTabletText, setInputTabletText] = useState('');
+    const [identifierSpecified, setIdentifierSpecified] = useState(""); // State to track XXX value
 
     const [selectedRow, setSelectedRow] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -40,6 +41,16 @@ export default function Tablets(props) {
     function handleSearchChange(event) {
         setSearchQuery(event.target.value);
     }
+
+    const handleIdentifierSpecifiedChange = (event) => {
+        let value = event.target.value;
+        if (value === "0") value = "false";
+        else if (value === "1") value = "true";
+        else if (value === "-1") value = "";
+        setIdentifierSpecified(event.target.value);
+        getTabletLists(null, value);
+    };
+
 
     function handleSearchSubmit(event) {
         event.preventDefault();
@@ -144,10 +155,10 @@ export default function Tablets(props) {
 
     /////////////
 
-    function getTabletLists() {
+    function getTabletLists(centedId, identifierSpecified = "") {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${centerId ? `&centerId.equals=${centerId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablets-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&identifier.specified=${identifierSpecified}&searchField.contains=${encodeURIComponent(searchQuery)}&${centerId ? `&centerId.equals=${centerId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -159,13 +170,25 @@ export default function Tablets(props) {
             .catch((err) => console.log(err));
     }
 
-    let reduce = tabletList.reduce((sum, item) => sum + item.numberOfUsers, 0);
-    console.log(reduce === 0)
     return (<>
         <div className="material-box material-box-green">
             <h1>لیست تبلت ها</h1>
         </div>
-        <div className="input-group md-form form-sm form-1 pl-0">
+        <Select
+            style={{ marginLeft:10,maxWidth:200}}
+            value={identifierSpecified}
+            onChange={handleIdentifierSpecifiedChange}
+            displayEmpty
+        >
+            <MenuItem disabled value="">
+                <em>فیلتر شناسه تبلت‌ها</em>
+            </MenuItem>
+            <MenuItem value="-1">همه</MenuItem>
+            <MenuItem value="1">دارای شناسه</MenuItem>
+            <MenuItem value="0">فاقد شناسه</MenuItem>
+        </Select>
+
+        <div style={{margin: 10}} className="input-group md-form form-sm form-1 pl-0">
 
                         <span className="input-group-text purple lighten-3" id="basic-text1">
                                  <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
@@ -180,6 +203,7 @@ export default function Tablets(props) {
                 onSubmit={handleSearchSubmit}
             />
         </div>
+
         <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
