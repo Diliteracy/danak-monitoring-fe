@@ -3,7 +3,7 @@ import axios from "axios";
 export const assignTabletId = async (id, tabletId) => {
     const body = {
         id: id,
-        identifier: tabletId
+        identifier : tabletId === "" ? null : tabletId
     }
     try {
         const response = await axios({
