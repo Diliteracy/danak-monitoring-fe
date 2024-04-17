@@ -1,6 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
     Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     FormControl,
     MenuItem,
     Select,
@@ -10,11 +14,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    TextareaAutosize,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions
+    TextareaAutosize
 } from '@mui/material';
 import axios from "axios";
 import './TableView.css'
@@ -25,6 +25,10 @@ import CustomSelect from "../../lib/CustomSelect";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import PersianDateUtil from "../../lib/PersianDateUtil";
+import RoleUtil from "../../lib/RoleUtil";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
+import CircularProgress from '@mui/material/CircularProgress';
 
 export default function TableView(props) {
 
@@ -41,8 +45,15 @@ export default function TableView(props) {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [inputText, setInputText] = useState('');
     const [savingIdx, setSavingIdx] = useState(null);
-
-    const handleOpenDialog = (idx,desc) => {
+    const [snackState, setSnackState] = useState({
+        snackOpen: false,
+        alertMessage: 'مشکلی در ثبت پیش آمد!',
+        severity: 'error'
+    });
+    const {snackOpen, alertMessage, severity} = snackState;
+    const [excelLoading, setExcelLoading] = useState(false);
+    const [excelButtonDisabled, setExcelButtonDisabled] = useState(false);
+    const handleOpenDialog = (idx, desc) => {
         setInputText(desc);
         setIsDialogOpen(true);
         setSavingIdx(idx);
@@ -53,12 +64,24 @@ export default function TableView(props) {
         setSavingIdx(null);
     };
 
+    function getAlertMessage(status) {
+        if (status === 500)
+            return "مشکلی از سمت سرور پیش آمده!";
+        else if (status === 502)
+            return "ارتباط با سرور برقرار نشد!";
+        else if (status === 400)
+            return "چنین ایمیلی قبلا ثبت شده!";
+        else if (status === 200)
+            return "عملیات با موفقیت انجام شد.";
+        return "مشکلی در ثبت پیش آمد!";
+    }
+
     const handleSaveAndClose = () => {
         // Call your save function here
         handleSaveDescription(inputText, savingIdx);
         setUserList(userList.map(user => {
             if (user.tabletUserId === savingIdx) {
-                return { ...user, tabletUserDescription: inputText }; // Update the tabletUserDescription
+                return {...user, tabletUserDescription: inputText}; // Update the tabletUserDescription
             }
             return user;
         }))
@@ -71,12 +94,22 @@ export default function TableView(props) {
             method: 'post',
             url: `${process.env.REACT_APP_API_URL}/api/tablet-user-set-description/${userId}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
-            data:description
+            data: description
         })
             .then((res) => {
-
+                setSnackState({
+                    snackOpen: true,
+                    alertMessage: getAlertMessage(res.status),
+                    severity: 'success'
+                });
             })
-            .catch((err) => console.log(err));
+            .catch((error) =>
+                setSnackState({
+                    snackOpen: true,
+                    alertMessage: getAlertMessage(error.response.status),
+                    severity: 'error'
+                })
+            );
     };
     const toggleRowExpansion = (index) => {
         if (expandedRows.includes(index)) {
@@ -205,6 +238,41 @@ export default function TableView(props) {
         return `${persianDate.year}/${persianDate.month}/${persianDate.day} ${persianDate.hours}:${persianDate.minutes}`;
     }
 
+    function exportToExcel() {
+        setExcelLoading(true);
+        axios({
+            method: 'get',
+            url: `${process.env.REACT_APP_API_URL}/api/email-csv`,
+            headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
+        })
+            .then((res) => {
+                console.log(res)
+
+                setSnackState({
+                    snackOpen: true,
+                    alertMessage: getAlertMessage(res.status),
+                    severity: 'success'
+                });
+                console.log(excelLoading, excelButtonDisabled)
+                setExcelLoading(false);
+                setExcelButtonDisabled(true)
+            })
+            .catch((error) => {
+                console.log(error)
+
+                setSnackState({
+                    snackOpen: true,
+                    alertMessage: getAlertMessage(error.status),
+                    severity: 'error'
+                });
+                setExcelLoading(false);
+            });
+    }
+
+    const handleSnackClose = () => {
+        setSnackState({...snackState, snackOpen: false});
+    };
+
     return (
         <>
             <MDBCol md="6">
@@ -251,9 +319,23 @@ export default function TableView(props) {
                     }}
                                   label="بازه زمانی"/>
                 </div>
+                {RoleUtil.isCurrentUserAdmin() &&
+                    (
+                        (excelLoading ? (
+                            <CircularProgress/> // Show circular progress if loading is true
+                        ) : (
+                            <button
+                                className="btn btn-primary selectt"
+                                onClick={exportToExcel}
+                                disabled={excelButtonDisabled} // Disable the button if buttonDisabled is true
+                            >
+                                💾 ارسال کل داده در ایمیل
+                            </button>
+                        ))
+
+                    )
+                }
             </MDBCol>
-
-
             <TableContainer style={{overflow: 'auto'}}>
                 <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
                     <TableHead>
@@ -350,7 +432,8 @@ export default function TableView(props) {
                                                                     }}
                                                                     value={user.tabletUserDescription}
                                                                 />
-                                                                <Button variant="contained" color="secondary" onClick={() => handleOpenDialog(user.tabletUserId,user.tabletUserDescription)}>
+                                                                <Button variant="contained" color="secondary"
+                                                                        onClick={() => handleOpenDialog(user.tabletUserId, user.tabletUserDescription)}>
                                                                     اضافه کردن توضیحات
                                                                 </Button>
                                                             </TableCell>
@@ -366,7 +449,7 @@ export default function TableView(props) {
                     </TableBody>
                 </Table>
             </TableContainer>
-            <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth:'800px'}}>
+            <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth: '800px'}}>
                 <DialogTitle>متن توضیح</DialogTitle>
                 <DialogContent>
                     <TextareaAutosize
@@ -375,13 +458,15 @@ export default function TableView(props) {
                         rows={4}
                         maxRows={5}
                         placeholder="توضیحات در رابطه با کاربر وارد کنید..."
-                        style={{ width: '100%',
-                            minWidth:'400px',
-                            margin:'5px',
+                        style={{
+                            width: '100%',
+                            minWidth: '400px',
+                            margin: '5px',
                             border: '1px solid #ccc',
                             outline: '2px solid #ccc',
                             outlineOffset: '2px',
-                            borderRadius: '4px'}}
+                            borderRadius: '4px'
+                        }}
                         value={inputText}
                         onChange={(e) => setInputText(e.target.value)}
                     />
@@ -426,6 +511,16 @@ export default function TableView(props) {
                     </div>
                 )
             }
+            <Snackbar
+                anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
+                open={snackOpen}
+                onClose={handleSnackClose}
+                key={'bottom' + 'left'}
+            >
+                <Alert onClose={handleSnackClose} severity={severity} sx={{width: '100%'}}>
+                    {alertMessage}
+                </Alert>
+            </Snackbar>
         </>
 
 
