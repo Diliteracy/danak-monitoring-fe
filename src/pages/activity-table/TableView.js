@@ -121,7 +121,7 @@ export default function TableView(props) {
 
     let initialDay = {
         id: 30,
-        label: '',
+        label: '30 - یک ماه گذشته',
     };
     const [days, setDays] = useState(initialDay);
     useEffect(() => {
@@ -130,21 +130,17 @@ export default function TableView(props) {
 
     const daysData = [
         {
+            id: 180,
+            label: '180 - شش ماه گذشته'
+        },
+        {
+            id: 90,
+            label: '90 - سه ماه گذشته',
+        },
+        {
             id: 30,
-            label: '30 - سی روز گذشته'
-        },
-        {
-            id: 15,
-            label: '15 - پانزده روز گذشته',
-        },
-        {
-            id: 7,
-            label: '7 - هفته اخیر',
-        },
-        {
-            id: 3,
-            label: '3 - سه روز اخیر',
-        },
+            label: '30 - یک ماه گذشته',
+        }
     ];
 
 
@@ -246,20 +242,15 @@ export default function TableView(props) {
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
-                console.log(res)
-
                 setSnackState({
                     snackOpen: true,
                     alertMessage: getAlertMessage(res.status),
                     severity: 'success'
                 });
-                console.log(excelLoading, excelButtonDisabled)
                 setExcelLoading(false);
                 setExcelButtonDisabled(true)
             })
             .catch((error) => {
-                console.log(error)
-
                 setSnackState({
                     snackOpen: true,
                     alertMessage: getAlertMessage(error.status),
@@ -522,9 +513,5 @@ export default function TableView(props) {
                 </Alert>
             </Snackbar>
         </>
-
-
     )
-
-
 }
