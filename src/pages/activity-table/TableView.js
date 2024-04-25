@@ -131,15 +131,15 @@ export default function TableView(props) {
     const daysData = [
         {
             id: 180,
-            label: '180 - شش ماه گذشته'
+            label: '180 روز - شش ماه گذشته'
         },
         {
             id: 90,
-            label: '90 - سه ماه گذشته',
+            label: '90 روز - سه ماه گذشته',
         },
         {
             id: 30,
-            label: '30 - یک ماه گذشته',
+            label: '30 روز - یک ماه گذشته',
         }
     ];
 
@@ -192,7 +192,7 @@ export default function TableView(props) {
 
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&sort=ua.id,desc&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&sort=ua.id,asc&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
