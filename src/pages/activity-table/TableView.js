@@ -121,7 +121,7 @@ export default function TableView(props) {
 
     let initialDay = {
         id: 30,
-        label: '30 - یک ماه گذشته',
+        label: '30 روز - یک ماه گذشته',
     };
     const [days, setDays] = useState(initialDay);
     useEffect(() => {
