@@ -192,7 +192,7 @@ export default function TableView(props) {
 
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
+            url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&sort=ua.id&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
