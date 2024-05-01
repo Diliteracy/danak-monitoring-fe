@@ -14,6 +14,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import TabletRow from "../tablets/TabletRow";
 import TabletUserRow from "./TabletUserRow";
+import {MenuItem, Select} from "@mui/material";
 export default function TabletUsers(props) {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
@@ -29,6 +30,7 @@ export default function TabletUsers(props) {
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
+    const [displayArchive, setDisplayArchive] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
     // const todayFa =
     function handleSearchChange(event) {
@@ -90,7 +92,7 @@ export default function TabletUsers(props) {
     function getTabletUsers(tabletId) {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&archived.equals=${displayArchive}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -126,6 +128,13 @@ export default function TabletUsers(props) {
         setOpenDialog(false);
     };
 
+    const handleArchivedSpecifiedChange = (event) => {
+        let value = event.target.value;
+        if (value === "0") setDisplayArchive(false);
+        else if (value === "1") setDisplayArchive(true);
+        getTabletUsers(tabletId);
+    }
+
     return (<>
         <div className="material-box material-box-green">
             <h1>کاربران تبلت</h1>
@@ -155,6 +164,18 @@ export default function TabletUsers(props) {
                     : <span>شناسه داخلی تبلت: تخصیص داده نشده!</span>
             }
         </div>}
+        <Select
+            style={{ marginLeft:10,maxWidth:400}}
+            value={displayArchive}
+            onChange={handleArchivedSpecifiedChange}
+            displayEmpty
+        >
+            <MenuItem disabled value="">
+                <em>فیلتر شناسه تبلت‌ها</em>
+            </MenuItem>
+            <MenuItem value="0">آرشیو نشده‌ها</MenuItem>
+            <MenuItem value="1">آرشیو شده‌ها</MenuItem>
+        </Select>
         <Table id="tablecontent" className="material-table" striped bordered hover>
             <thead>
             <tr>
