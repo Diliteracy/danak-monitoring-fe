@@ -141,7 +141,7 @@ export default function TabletUsers(props) {
         <div className="material-box material-box-green">
             <h1>کاربران تبلت</h1>
         </div>
-        <div className="input-group md-form form-sm form-1 pl-0">
+        <div className="input-group md-form form-sm form-1 pl-0" style={{paddingBottom:10}}>
 
                         <span className="input-group-text purple lighten-3" id="basic-text1">
                                  <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
@@ -167,7 +167,7 @@ export default function TabletUsers(props) {
             }
         </div>}
         <Select
-            style={{ paddingTop:10,maxWidth:400}}
+            style={{ marginLeft:10,paddingTop:10,maxWidth:400}}
             value={displayArchive}
             onChange={handleArchivedSpecifiedChange}
             displayEmpty
@@ -202,6 +202,9 @@ export default function TabletUsers(props) {
                             handleArchiveClick={() => {
                                 setDeleteId(row.id);
                                 setOpenDialog(true);
+                            }}
+                            handleUnArchiveClick={()=>{
+
                             }}
                         />
                     );

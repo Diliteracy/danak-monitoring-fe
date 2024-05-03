@@ -1,10 +1,10 @@
 import React, {useState} from 'react';
 import {IconButton, ListItemIcon, ListItemText, Menu, MenuItem} from '@mui/material';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
-import {Delete, History} from '@mui/icons-material';
+import {ArchiveOutlined, ArrowUpward, Delete, History, Restore} from '@mui/icons-material';
 import {useNavigate} from "react-router-dom"; // Import the icons you need
 
-const TabletUserRow = ({row, key, persianDate, handleArchiveClick}) => {
+const TabletUserRow = ({row, key, persianDate, handleArchiveClick,handleUnArchiveClick}) => {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState(null);
 
@@ -17,7 +17,7 @@ const TabletUserRow = ({row, key, persianDate, handleArchiveClick}) => {
     };
 
     return (
-        <tr key={key}>
+        <tr key={key} style={{ background: row.archived ? 'lightcoral' : 'inherit' }}>
             <td>{row.id}</td>
             <td>{row.firstName}</td>
             <td>{row.lastName}</td>
@@ -43,14 +43,21 @@ const TabletUserRow = ({row, key, persianDate, handleArchiveClick}) => {
                         </ListItemIcon>
                         <ListItemText primary="مشاهده فعالیت های کاربر"/>
                     </MenuItem>
-                    <MenuItem
+                    {row.archived ? <MenuItem
+                        onClick={handleUnArchiveClick}
+                    >
+                        <ListItemIcon>
+                            <ArrowUpward/>
+                        </ListItemIcon>
+                        <ListItemText primary="از آرشیو خارج کردن کاربر"/>
+                    </MenuItem>:<MenuItem
                         onClick={handleArchiveClick}
                     >
                         <ListItemIcon>
-                            <Delete/>
+                            <ArchiveOutlined/>
                         </ListItemIcon>
                         <ListItemText primary="آرشیو کاربر"/>
-                    </MenuItem>
+                    </MenuItem>}
                 </Menu>
             </td>
         </tr>
