@@ -43,7 +43,8 @@ export default function TabletUsers(props) {
     }
 
     useEffect(() => {
-        getTabletUsers(tabletId);
+        setDisplayArchive("");
+        getTabletUsers(tabletId,displayArchive);
     }, [currentPage, searchQuery]); // Fetch the data when the component mounts
 
     ///////////////
@@ -89,10 +90,10 @@ export default function TabletUsers(props) {
 
     /////////////
 
-    function getTabletUsers(tabletId) {
+    function getTabletUsers(tabletId,shouldDisplayArchive) {
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&archived.equals=${displayArchive}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&archived.equals=${shouldDisplayArchive}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
@@ -130,9 +131,10 @@ export default function TabletUsers(props) {
 
     const handleArchivedSpecifiedChange = (event) => {
         let value = event.target.value;
-        if (value === "0") setDisplayArchive(false);
-        else if (value === "1") setDisplayArchive(true);
-        getTabletUsers(tabletId);
+        if (value === "0") value = "false";
+        else if (value === "1") value = "true";
+        setDisplayArchive(event.target.value);
+        getTabletUsers(tabletId,value);
     }
 
     return (<>
@@ -165,13 +167,13 @@ export default function TabletUsers(props) {
             }
         </div>}
         <Select
-            style={{ marginLeft:10,maxWidth:400}}
+            style={{ paddingTop:10,maxWidth:400}}
             value={displayArchive}
             onChange={handleArchivedSpecifiedChange}
             displayEmpty
         >
             <MenuItem disabled value="">
-                <em>فیلتر شناسه تبلت‌ها</em>
+                <em>فیلتر آرشیو بودن کاربران</em>
             </MenuItem>
             <MenuItem value="0">آرشیو نشده‌ها</MenuItem>
             <MenuItem value="1">آرشیو شده‌ها</MenuItem>

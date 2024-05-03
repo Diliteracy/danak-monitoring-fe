@@ -48,7 +48,7 @@ export default function Tablets(props) {
         else if (value === "1") value = "true";
         else if (value === "-1") value = "";
         setIdentifierSpecified(event.target.value);
-        getTabletLists(null, value);
+        getTabletLists(centerId, value);
     };
 
 
