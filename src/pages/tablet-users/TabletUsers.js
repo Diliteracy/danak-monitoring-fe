@@ -3,18 +3,17 @@ import axios from "axios";
 import React, {useEffect, useState} from "react";
 import Table from "react-bootstrap/Table";
 import Pagination from "react-bootstrap/Pagination";
-import {useLocation, useNavigate} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 import Button from "@mui/material/Button";
 import PersianDateUtil from "../../lib/PersianDateUtil";
 import {MDBIcon} from "mdbreact";
-import {Delete, History} from '@mui/icons-material'; // Import the icons you need
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
-import TabletRow from "../tablets/TabletRow";
 import TabletUserRow from "./TabletUserRow";
 import {MenuItem, Select} from "@mui/material";
+
 export default function TabletUsers(props) {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
@@ -29,9 +28,12 @@ export default function TabletUsers(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
-    const [deleteId, setDeleteId] = useState(null);
+    const [archiveId, setArchiveId] = useState(null);
+    const [unarchiveId, setUnarchiveId] = useState(null);
     const [displayArchive, setDisplayArchive] = useState(false);
-    const [openDialog, setOpenDialog] = useState(false);
+    const [openArchiveDialog, setOpenArchiveDialog] = useState(false);
+    const [openUnarchiveDialog, setOpenUnarchiveDialog] = useState(false);
+
     // const todayFa =
     function handleSearchChange(event) {
         setSearchQuery(event.target.value);
@@ -44,7 +46,7 @@ export default function TabletUsers(props) {
 
     useEffect(() => {
         setDisplayArchive("");
-        getTabletUsers(tabletId,displayArchive);
+        getTabletUsers(tabletId, displayArchive);
     }, [currentPage, searchQuery]); // Fetch the data when the component mounts
 
     ///////////////
@@ -90,7 +92,7 @@ export default function TabletUsers(props) {
 
     /////////////
 
-    function getTabletUsers(tabletId,shouldDisplayArchive) {
+    function getTabletUsers(tabletId, shouldDisplayArchive) {
         axios({
             method: 'get',
             url: `${process.env.REACT_APP_API_URL}/api/tablet-users-panel?page=${currentPage - 1}&size=${pageSize}&archived.equals=${shouldDisplayArchive}&sort=id,desc&searchField.contains=${encodeURIComponent(searchQuery)}&${tabletId ? `&tabletId.equals=${tabletId}` : ''}`,
@@ -105,28 +107,50 @@ export default function TabletUsers(props) {
             .catch((err) => console.log(err));
     }
 
-    const handleDeleteConfirm = async () => {
+    const handleArchiveConfirm = async () => {
         try {
             // Send DELETE request to the API endpoint
-            await axios.delete(`${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${deleteId}`, {
+            await axios.delete(`${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${archiveId}`, {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
                 }
             });
 
             // If the request is successful, remove the deleted row from the table
-            setTabletUserList(prevData => prevData.filter(row => row.id !== deleteId));
-            setDeleteId(null);
-            setOpenDialog(false);
+            setTabletUserList(prevData => prevData.filter(row => row.id !== archiveId));
+            setArchiveId(null);
+            setOpenArchiveDialog(false);
+        } catch (error) {
+            console.error('Error unarchiving record:', error);
+            // Handle error
+        }
+    };
+
+    const handleUnarchiveConfirm = async () => {
+        try {
+            // Send DELETE request to the API endpoint
+            await axios.put(`${process.env.REACT_APP_API_URL}/api/tablet-user-restore/${unarchiveId}`, {
+                headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
+                }
+            });
+            setTabletUserList(prevData => prevData.filter(row => row.id !== unarchiveId));
+            setUnarchiveId(null);
+            setOpenUnarchiveDialog(false);
         } catch (error) {
             console.error('Error deleting record:', error);
             // Handle error
         }
     };
 
-    const handleDeleteCancel = () => {
-        setDeleteId(null);
-        setOpenDialog(false);
+    const handleArchiveDeleteCancel = () => {
+        setArchiveId(null);
+        setOpenArchiveDialog(false);
+    };
+
+    const handleUnarchiveDeleteCancel = () => {
+        setUnarchiveId(null);
+        setOpenUnarchiveDialog(false);
     };
 
     const handleArchivedSpecifiedChange = (event) => {
@@ -134,14 +158,14 @@ export default function TabletUsers(props) {
         if (value === "0") value = "false";
         else if (value === "1") value = "true";
         setDisplayArchive(event.target.value);
-        getTabletUsers(tabletId,value);
+        getTabletUsers(tabletId, value);
     }
 
     return (<>
         <div className="material-box material-box-green">
             <h1>کاربران تبلت</h1>
         </div>
-        <div className="input-group md-form form-sm form-1 pl-0" style={{paddingBottom:10}}>
+        <div className="input-group md-form form-sm form-1 pl-0" style={{paddingBottom: 10}}>
 
                         <span className="input-group-text purple lighten-3" id="basic-text1">
                                  <MDBIcon className="text-white" icon="search" onClick={handleSearchSubmit}/>
@@ -167,7 +191,7 @@ export default function TabletUsers(props) {
             }
         </div>}
         <Select
-            style={{ marginLeft:10,paddingTop:10,maxWidth:400}}
+            style={{marginLeft: 10, paddingTop: 10, maxWidth: 400}}
             value={displayArchive}
             onChange={handleArchivedSpecifiedChange}
             displayEmpty
@@ -200,28 +224,44 @@ export default function TabletUsers(props) {
                             row={row}
                             persianDate={PersianDateUtil.getPersianDate(row.createTimeStamp)}
                             handleArchiveClick={() => {
-                                setDeleteId(row.id);
-                                setOpenDialog(true);
+                                setArchiveId(row.id);
+                                setOpenArchiveDialog(true);
                             }}
-                            handleUnArchiveClick={()=>{
-
+                            handleUnArchiveClick={() => {
+                                setUnarchiveId(row.id);
+                                setOpenUnarchiveDialog(true);
                             }}
                         />
                     );
                 })
             }
             </tbody>
-            <Dialog open={openDialog} onClose={handleDeleteCancel}>
+            <Dialog open={openArchiveDialog} onClose={handleArchiveDeleteCancel}>
                 <DialogTitle>تایید حذف</DialogTitle>
                 <DialogContent>
                     آیا اطمینان دارید از حذف این مورد؟
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleDeleteCancel} color="primary">
+                    <Button onClick={handleArchiveDeleteCancel} color="primary">
                         خیر
                     </Button>
-                    <Button onClick={handleDeleteConfirm} color="secondary">
+                    <Button onClick={handleArchiveConfirm} color="secondary">
                         پاک شود
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            <Dialog open={openUnarchiveDialog} onClose={handleUnarchiveDeleteCancel}>
+                <DialogTitle>تایید بازگشت</DialogTitle>
+                <DialogContent>
+                    آیا اطمینان دارید از بازگشت این مورد؟
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleUnarchiveDeleteCancel} color="primary">
+                        خیر
+                    </Button>
+                    <Button onClick={handleUnarchiveConfirm} color="secondary">
+                        بازگردانده شود
                     </Button>
                 </DialogActions>
             </Dialog>
