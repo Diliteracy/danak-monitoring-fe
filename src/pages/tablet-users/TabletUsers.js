@@ -109,17 +109,18 @@ export default function TabletUsers(props) {
 
     const handleArchiveConfirm = async () => {
         try {
-            // Send DELETE request to the API endpoint
-            await axios.delete(`${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${archiveId}`, {
+            axios({
+                method: 'delete',
+                url: `${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${archiveId}`,
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
+                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
+                    'Content-Type': 'application/json',
                 }
+            }).then((res) => {
+                setTabletUserList(prevData => prevData.filter(row => row.id !== archiveId));
+                setArchiveId(null);
+                setOpenArchiveDialog(false);
             });
-
-            // If the request is successful, remove the deleted row from the table
-            setTabletUserList(prevData => prevData.filter(row => row.id !== archiveId));
-            setArchiveId(null);
-            setOpenArchiveDialog(false);
         } catch (error) {
             console.error('Error unarchiving record:', error);
             // Handle error
@@ -129,14 +130,18 @@ export default function TabletUsers(props) {
     const handleUnarchiveConfirm = async () => {
         try {
             // Send DELETE request to the API endpoint
-            await axios.put(`${process.env.REACT_APP_API_URL}/api/tablet-user-restore/${unarchiveId}`, {
+            axios({
+                method: 'put',
+                url: `${process.env.REACT_APP_API_URL}/api/tablet-user-restore/${unarchiveId}`,
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`
+                    Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
+                    'Content-Type': 'application/json',
                 }
+            }).then((res) => {
+                setTabletUserList(prevData => prevData.filter(row => row.id !== unarchiveId));
+                setUnarchiveId(null);
+                setOpenUnarchiveDialog(false);
             });
-            setTabletUserList(prevData => prevData.filter(row => row.id !== unarchiveId));
-            setUnarchiveId(null);
-            setOpenUnarchiveDialog(false);
         } catch (error) {
             console.error('Error deleting record:', error);
             // Handle error
