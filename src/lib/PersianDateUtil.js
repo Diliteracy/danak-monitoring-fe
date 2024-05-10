@@ -17,6 +17,10 @@ class PersianDateUtil {
         }
 
         const dateObject = new Date(udate);
+        // Adding 3 hours and 30 minutes
+        dateObject.setHours(dateObject.getHours() + 3);
+        dateObject.setMinutes(dateObject.getMinutes() + 30);
+
         return {
             "day": this.getDateFormat(dateObject, {"day": "2-digit"}),
             "month": this.getDateFormat(dateObject, {"month": "numeric"}),
@@ -36,7 +40,6 @@ class PersianDateUtil {
     timeAgo(dateString) {
         const currentDate = new Date();
         const pastDate = new Date(dateString);
-        console.log('lllllllllllllll')
 
         const timeDifference = currentDate.getTime() - pastDate.getTime();
         const seconds = Math.floor(timeDifference / 1000);
