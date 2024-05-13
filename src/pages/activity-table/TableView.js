@@ -29,6 +29,7 @@ import RoleUtil from "../../lib/RoleUtil";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import CircularProgress from '@mui/material/CircularProgress';
+// import PaginationComponent from "../../lib/PaginationComponent";
 
 export default function TableView(props) {
 
@@ -192,7 +193,7 @@ export default function TableView(props) {
 
         axios({
             method: 'get',
-            url: `${process.env.REACT_APP_API_URL}/api/activities-page?page=${currentPage - 1}&size=${ps}&sort=userActivities.id,desc&activitySearchField.contains=${searchQuery}&centerId.equals=${cid}&days=${numberOfDays.id}`,
+            url: `${process.env.REACT_APP_API_URL}/api/activities-page?page=${currentPage - 1}&size=${ps}&sort=userActivities.id,desc&archived.equals=false&activitySearchField.contains=${searchQuery}&centerId.equals=${cid}&days=${numberOfDays.id}`,
             // url: `${process.env.REACT_APP_API_URL}/api/all-activities-page?page=${currentPage - 1}&size=${ps}&sort=ua.id,desc&search=${searchQuery}&centerId=${cid}&days=${numberOfDays.id}`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
@@ -472,6 +473,11 @@ export default function TableView(props) {
                     </Button>
                 </DialogActions>
             </Dialog>
+            {/*<PaginationComponent*/}
+            {/*    totalPages={totalPages}*/}
+            {/*    currentPage={currentPage}*/}
+            {/*    handlePageChange={handlePageChange}*/}
+            {/*/>*/}
             {
                 totalPages > 1 && (
                     <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
