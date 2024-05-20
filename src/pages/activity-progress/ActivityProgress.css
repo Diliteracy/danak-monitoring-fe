@@ -17,7 +17,10 @@
     margin-top: 10px; /* Spacing between the card and the table */
 }
 .similar-time {
-    background-color: lightgoldenrodyellow; /* Or any other color you prefer */
+    background-color: lightgoldenrodyellow !important; /* Or any other color you prefer */
+}
+.not-similar-time {
+    background-color: whitesmoke !important; /* Or any other color you prefer */
 }
 .material-table th,
 .material-table td {

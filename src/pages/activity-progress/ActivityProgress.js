@@ -22,7 +22,7 @@ export default function ActivityProgress(props) {
 
     const [tabletUserList, setTabletUserList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(8);
+    const [pageSize, setPageSize] = useState(20);
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
@@ -295,7 +295,16 @@ export default function ActivityProgress(props) {
             })
             .catch((err) => console.log(err));
     }
-    var c = true;
+
+    let swapColor = true;
+
+    function isCloseTime(currentTime, previousTime) {
+        let timeDifference = (currentTime - previousTime) / 1000; // difference in seconds
+        console.log('currentTime', currentTime, 'previousTime', previousTime,'diff',timeDifference,
+            'result',timeDifference > 30 || timeDifference < -30,'swapColor',swapColor);
+        return timeDifference > 30 || timeDifference < -30;
+    }
+
     return <>
         {firstName && lastName && <div className="material-box material-box-green">
             <h1>فعالیت های کاربر</h1>
@@ -333,19 +342,13 @@ export default function ActivityProgress(props) {
             <tbody>
             {
                 tabletUserList.map((row, idx) => {
-                    let currentTime = new Date(row.createTimeStamp);
-                    let isCloseTime = (otherTime) => Math.abs(currentTime - otherTime) <= 2 * 60 * 1000; // 2 minutes in milliseconds
-
-                    // Check if any previous row has a similar time
-                    let prevRows = tabletUserList.slice(0, idx);
-                    let isSimilarTime = prevRows.some(prevRow => {
-                        return isCloseTime(new Date(prevRow.createTimeStamp));
-                    });
-                    if (!isSimilarTime) {
-                        c = !c;
-                    }
+                    let currentTime = new Date(row.createTimeStamp), previousTime;
+                    if (idx === 0 || tabletUserList.length === 1) previousTime = currentTime;
+                    else previousTime = new Date(tabletUserList[idx - 1].createTimeStamp);
+                    let closeTime = isCloseTime(currentTime, previousTime);
+                    if (closeTime) swapColor = !swapColor;
+                    let className = swapColor ? 'similar-time' : 'not-similar-time';
                     let persianDate = PersianDateUtil.getPersianDate(row.createTimeStamp);
-                    let className = c ? 'similar-time' : '';
                     return (
                         <tr key={idx} className={className}>
                             <td>{row.id}</td>
@@ -373,14 +376,14 @@ export default function ActivityProgress(props) {
         </Table>
         {
             !(firstPage === true && lastPage === true) && <Pagination id={'pagination'} size="lg">
-                    <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
-                    <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
-                    {pageItems}
-                    <Pagination.Next disabled={currentPage === totalPages}
-                                     onClick={() => handlePageChange(currentPage + 1)}/>
-                    <Pagination.Last disabled={currentPage === totalPages}
-                                     onClick={() => handlePageChange(totalPages)}/>
-                </Pagination>
+                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                <Pagination.Prev disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}/>
+                {pageItems}
+                <Pagination.Next disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                <Pagination.Last disabled={currentPage === totalPages}
+                                 onClick={() => handlePageChange(totalPages)}/>
+            </Pagination>
         }
         <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
