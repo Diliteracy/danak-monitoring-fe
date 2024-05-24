@@ -1,7 +1,15 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
+import axios from "axios";
+import './TableView.css'
+import Pagination from 'react-bootstrap/Pagination';
+import {MDBCol, MDBIcon} from "mdbreact";
+import '../../lib/RoleUtil'
+import CustomSelect from "../../lib/CustomSelect";
+import PersianDateUtil from "../../lib/PersianDateUtil";
+import RoleUtil from "../../lib/RoleUtil";
+import CircularProgress from '@mui/material/CircularProgress';
 import {
     Button,
-    Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
@@ -15,33 +23,25 @@ import {
     TableHead,
     TableRow,
     TextareaAutosize
-} from '@mui/material';
-import axios from "axios";
-import './TableView.css'
-import Pagination from 'react-bootstrap/Pagination';
-import {MDBCol, MDBIcon} from "mdbreact";
-import '../../lib/RoleUtil'
-import CustomSelect from "../../lib/CustomSelect";
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import PersianDateUtil from "../../lib/PersianDateUtil";
-import RoleUtil from "../../lib/RoleUtil";
+} from "@mui/material";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
-import CircularProgress from '@mui/material/CircularProgress';
+import Dialog from "@mui/material/Dialog";
 // import PaginationComponent from "../../lib/PaginationComponent";
 
 export default function TableView(props) {
 
 
     const [userList, setUserList] = useState([])
+    const [wholeLoading, setWholeLoading] = useState(true)
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(100);
+    const [pageSize, setPageSize] = useState(10);
     const [centerId, setCenterId] = useState('');
     const [centers, setCenters] = useState(null);
     const [totalPages, setTotalPages] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
-    const tableRef = useRef(null);
     const [expandedRows, setExpandedRows] = useState([]);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [inputText, setInputText] = useState('');
@@ -126,7 +126,24 @@ export default function TableView(props) {
     };
     const [days, setDays] = useState(initialDay);
     useEffect(() => {
+        const handlePopState = () => {
+            const url = new URL(window.location.href);
+            const pageParam = url.searchParams.get('page');
+            const page = parseInt(pageParam, 10) || 1;
+            setCurrentPage(page);
+        };
+
+        window.addEventListener('popstate', handlePopState);
+
+
+        const url = new URL(window.location.href);
+        const pageParam = url.searchParams.get('page');
+        const page = parseInt(pageParam, 10) || 1; // Default to page 1 if no valid page number is found
+        setCurrentPage(page);
         refreshProjectList(pageSize, centerId, days);
+        return () => {
+            window.removeEventListener('popstate', handlePopState);
+        };
     }, [currentPage, searchQuery]);
 
     const daysData = [
@@ -147,6 +164,9 @@ export default function TableView(props) {
 
     function handlePageChange(pageNumber) {
         setCurrentPage(pageNumber);
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', pageNumber);
+        window.history.pushState({page: pageNumber}, '', url);
     }
 
     const pageItems = [];
@@ -181,6 +201,7 @@ export default function TableView(props) {
     );
 
     function refreshProjectList(ps, cid, numberOfDays) {
+        setWholeLoading(true);
         axios({
             method: 'get',
             url: `${process.env.REACT_APP_API_URL}/api/centers?page=0&size=9999`,
@@ -188,6 +209,7 @@ export default function TableView(props) {
         })
             .then((res) => {
                 setCenters(res.data);
+                setCenterId(cid);
             })
             .catch((err) => console.log(err));
 
@@ -204,6 +226,8 @@ export default function TableView(props) {
                 } else {
                     setTotalPages(Math.max(1, Math.ceil(res.data.totalElements / ps)));
                 }
+                setWholeLoading(false);
+                setCenterId(cid);
             })
             .catch((err) => console.log(err));
     }
@@ -329,196 +353,209 @@ export default function TableView(props) {
                     )
                 }
             </MDBCol>
-            <TableContainer style={{overflow: 'auto'}}>
-                <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell className="bold-header" style={{width: '7%'}}>تغییر</TableCell>
-                            <TableCell className="bold-header" style={{width: '11%'}}>زمان دریافت گزارش</TableCell>
-                            <TableCell className="bold-header" style={{width: '15%'}}>نام مرکز</TableCell>
-                            <TableCell className="bold-header" style={{width: '10%'}}>شهر یا روستای مرکز</TableCell>
-                            <TableCell className="bold-header" style={{width: '10%'}}>استان مرکز</TableCell>
-                            <TableCell className="bold-header" style={{width: '15%'}}>نام خانوادگی</TableCell>
-                            <TableCell className="bold-header" style={{width: '15%'}}>نام</TableCell>
-                            <TableCell className="bold-header" style={{width: '8%'}}>شناسه</TableCell>
-                            <TableCell className="bold-header" style={{width: '14%'}}>تبلت</TableCell>
-                            <TableCell className="bold-header"
-                                       style={{width: '5%'}}></TableCell> {/* Empty cell for the chevron icon */}
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {userList.map((user, idx) => {
-                            let activityProgressHref = `/activity-progress?userId=${user.tabletUserId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
-                            let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
-                            let centerHref = `/tablets?centerId=${user.center?.id ?? ""}`;
-                            let lastChanges = getChanges(user.userActivities);
-                            return (
-                                <React.Fragment key={idx}>
-                                    <TableRow>
-                                        <TableCell
-                                            style={{color: lastChanges > 0 ? 'green' : (lastChanges < 0 ? 'red' : 'inherit')}}>
-                                            {lastChanges !== 0 && (lastChanges > 0 ? '+' : '-')}
-                                            {Math.abs(lastChanges)}
-                                        </TableCell>
-                                        <TableCell>{getActivityTime(user.userActivities)}</TableCell>
-                                        <TableCell><a href={centerHref}>{user.center?.name ?? ""}</a></TableCell>
-                                        <TableCell><a href={centerHref}>{user.center?.city ?? ""}</a></TableCell>
-                                        <TableCell><a href={centerHref}>{user.center?.country ?? ""}</a></TableCell>
-                                        <TableCell><a href={activityProgressHref}>{user.lastName}</a></TableCell>
-                                        <TableCell><a href={activityProgressHref}>{user.firstName}</a></TableCell>
-                                        <TableCell><a href={tabletUsersHref}>{user.tabletIdentifier}</a></TableCell>
-                                        <TableCell><a href={tabletUsersHref}>{user.tabletName}</a></TableCell>
-                                        <TableCell onClick={() => toggleRowExpansion(idx)} style={{cursor: 'pointer'}}>
-                                            {expandedRows.includes(idx) ? <ExpandLessIcon/> : <ExpandMoreIcon/>}
-                                        </TableCell>
-                                    </TableRow>
-                                    {expandedRows.includes(idx) && (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={5}> {/* colspan should be adjusted according to the number of columns */}
-                                                <Table>
-                                                    <TableHead>
-                                                        <TableRow>
-                                                            <TableCell className="bold-header">تغییر از آخرین
-                                                                گزارش</TableCell>
-                                                            <TableCell className="bold-header">نام لیست</TableCell>
-                                                            <TableCell className="bold-header">مجموع
-                                                                یکانه‌ها</TableCell>
-                                                            <TableCell className="bold-header">تکمیل شده</TableCell>
-                                                            <TableCell className="bold-header">نسخه</TableCell>
-                                                        </TableRow>
-                                                    </TableHead>
-                                                    <TableBody>
-                                                        {user.userActivities
-                                                            .sort((a, b) => a.uniqueName.localeCompare(b.uniqueName))
-                                                            .map((activity, index) => {
-                                                                return (
-                                                                    <TableRow key={index}>
-                                                                        <TableCell
-                                                                            style={{color: activity.lastChange > 0 ? 'green' : (activity.lastChange < 0 ? 'red' : 'inherit')}}>
-                                                                            {activity.lastChange !== 0 && (activity.lastChange > 0 ? '+' : '-')}
-                                                                            {Math.abs(activity.lastChange)}
-                                                                        </TableCell>
-                                                                        <TableCell>{activity.listName}</TableCell>
-                                                                        <TableCell>{activity.total}</TableCell>
-                                                                        <TableCell>{activity.completed}</TableCell>
-                                                                        <TableCell>{activity.version !== null ? activity.version : ""}</TableCell>
-                                                                    </TableRow>
-                                                                );
-                                                            })}
-                                                        <TableRow>
-                                                            <TableCell colSpan={10}>
-                                                                <TextareaAutosize
-                                                                    id={`desc-${idx}`}
-                                                                    rows={4} // Set the default number of rows
-                                                                    rowsMax={4} // Set the maximum number of rows before the scrollbar appears
-                                                                    placeholder="توضیحات در رابطه با کاربر وارد کنید..."
-                                                                    dir="rtl"
-                                                                    style={{
-                                                                        border: '1px solid #ccc',
-                                                                        outline: '2px solid #ccc',
-                                                                        outlineOffset: '2px',
-                                                                        borderRadius: '4px',
-                                                                        padding: '0.5rem',
-                                                                        width: '100%',
-                                                                        resize: 'vertical', overflow: 'auto'
-                                                                    }}
-                                                                    value={user.tabletUserDescription}
-                                                                />
-                                                                <Button variant="contained" color="secondary"
-                                                                        onClick={() => handleOpenDialog(user.tabletUserId, user.tabletUserDescription)}>
-                                                                    اضافه کردن توضیحات
-                                                                </Button>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    </TableBody>
-                                                </Table>
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                                </React.Fragment>
-                            );
-                        })}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-            <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth: '800px'}}>
-                <DialogTitle>متن توضیح</DialogTitle>
-                <DialogContent>
-                    <TextareaAutosize
-                        multiline
-                        dir="rtl"
-                        rows={4}
-                        maxRows={5}
-                        placeholder="توضیحات در رابطه با کاربر وارد کنید..."
-                        style={{
-                            width: '100%',
-                            minWidth: '400px',
-                            margin: '5px',
-                            border: '1px solid #ccc',
-                            outline: '2px solid #ccc',
-                            outlineOffset: '2px',
-                            borderRadius: '4px'
-                        }}
-                        value={inputText}
-                        onChange={(e) => setInputText(e.target.value)}
-                    />
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleCloseDialog} color="primary">
-                        لغو
-                    </Button>
-                    <Button onClick={handleSaveAndClose} color="primary">
-                        اعمال
-                    </Button>
-                </DialogActions>
-            </Dialog>
-            {/*<PaginationComponent*/}
-            {/*    totalPages={totalPages}*/}
-            {/*    currentPage={currentPage}*/}
-            {/*    handlePageChange={handlePageChange}*/}
-            {/*/>*/}
-            {
-                totalPages > 1 && (
-                    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
-                        <Pagination id={'pagination'} size="lg">
-                            <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
-                            <Pagination.Prev disabled={currentPage === 1}
-                                             onClick={() => handlePageChange(currentPage - 1)}/>
-                            {pageItems}
-                            <Pagination.Next disabled={currentPage === totalPages}
-                                             onClick={() => handlePageChange(currentPage + 1)}/>
-                            <Pagination.Last disabled={currentPage === totalPages}
-                                             onClick={() => handlePageChange(totalPages)}/>
-                        </Pagination>
-                        <FormControl sx={{minWidth: 120}}>
-                            <Select
-                                value={pageSize}
-                                onChange={e => {
-                                    setPageSize(e.target.value);
-                                    refreshProjectList(e.target.value, centerId, days);
+            {wholeLoading ? <CircularProgress className="table-view-circular-progress"/> :
+                <div>
+                    <TableContainer style={{overflow: 'auto'}}>
+                        <Table className="striped-table" style={{wordWrap: "break-word", tableLayout: "fixed"}}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className="bold-header" style={{width: '7%'}}>تغییر</TableCell>
+                                    <TableCell className="bold-header" style={{width: '11%'}}>زمان دریافت
+                                        گزارش</TableCell>
+                                    <TableCell className="bold-header" style={{width: '15%'}}>نام مرکز</TableCell>
+                                    <TableCell className="bold-header" style={{width: '10%'}}>شهر یا روستای
+                                        مرکز</TableCell>
+                                    <TableCell className="bold-header" style={{width: '10%'}}>استان مرکز</TableCell>
+                                    <TableCell className="bold-header" style={{width: '15%'}}>نام خانوادگی</TableCell>
+                                    <TableCell className="bold-header" style={{width: '15%'}}>نام</TableCell>
+                                    <TableCell className="bold-header" style={{width: '8%'}}>شناسه</TableCell>
+                                    <TableCell className="bold-header" style={{width: '14%'}}>تبلت</TableCell>
+                                    <TableCell className="bold-header"
+                                               style={{width: '5%'}}></TableCell> {/* Empty cell for the chevron icon */}
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {userList.map((user, idx) => {
+                                    let activityProgressHref = `/activity-progress?userId=${user.tabletUserId}&name=${user.firstName}&lname=${user.lastName}&tid=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
+                                    let tabletUsersHref = `/tablet-users?tabletId=${user.tabletId}&aid=${user.tabletName}&ide=${user.tabletIdentifier ?? ''}`;
+                                    let centerHref = `/tablets?centerId=${user.center?.id ?? ""}`;
+                                    let lastChanges = getChanges(user.userActivities);
+                                    return (
+                                        <React.Fragment key={idx}>
+                                            <TableRow>
+                                                <TableCell
+                                                    style={{color: lastChanges > 0 ? 'green' : (lastChanges < 0 ? 'red' : 'inherit')}}>
+                                                    {lastChanges !== 0 && (lastChanges > 0 ? '+' : '-')}
+                                                    {Math.abs(lastChanges)}
+                                                </TableCell>
+                                                <TableCell>{getActivityTime(user.userActivities)}</TableCell>
+                                                <TableCell><a
+                                                    href={centerHref}>{user.center?.name ?? ""}</a></TableCell>
+                                                <TableCell><a
+                                                    href={centerHref}>{user.center?.city ?? ""}</a></TableCell>
+                                                <TableCell><a
+                                                    href={centerHref}>{user.center?.country ?? ""}</a></TableCell>
+                                                <TableCell><a
+                                                    href={activityProgressHref}>{user.lastName}</a></TableCell>
+                                                <TableCell><a
+                                                    href={activityProgressHref}>{user.firstName}</a></TableCell>
+                                                <TableCell><a
+                                                    href={tabletUsersHref}>{user.tabletIdentifier}</a></TableCell>
+                                                <TableCell><a href={tabletUsersHref}>{user.tabletName}</a></TableCell>
+                                                <TableCell onClick={() => toggleRowExpansion(idx)}
+                                                           style={{cursor: 'pointer'}}>
+                                                    {expandedRows.includes(idx) ? <ExpandLessIcon/> : <ExpandMoreIcon/>}
+                                                </TableCell>
+                                            </TableRow>
+                                            {expandedRows.includes(idx) && (
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={5}> {/* colspan should be adjusted according to the number of columns */}
+                                                        <Table>
+                                                            <TableHead>
+                                                                <TableRow>
+                                                                    <TableCell className="bold-header">تغییر از آخرین
+                                                                        گزارش</TableCell>
+                                                                    <TableCell className="bold-header">نام
+                                                                        لیست</TableCell>
+                                                                    <TableCell className="bold-header">مجموع
+                                                                        یکانه‌ها</TableCell>
+                                                                    <TableCell className="bold-header">تکمیل
+                                                                        شده</TableCell>
+                                                                    <TableCell className="bold-header">نسخه</TableCell>
+                                                                </TableRow>
+                                                            </TableHead>
+                                                            <TableBody>
+                                                                {user.userActivities
+                                                                    .sort((a, b) => a.uniqueName.localeCompare(b.uniqueName))
+                                                                    .map((activity, index) => {
+                                                                        return (
+                                                                            <TableRow key={index}>
+                                                                                <TableCell
+                                                                                    style={{color: activity.lastChange > 0 ? 'green' : (activity.lastChange < 0 ? 'red' : 'inherit')}}>
+                                                                                    {activity.lastChange !== 0 && (activity.lastChange > 0 ? '+' : '-')}
+                                                                                    {Math.abs(activity.lastChange)}
+                                                                                </TableCell>
+                                                                                <TableCell>{activity.listName}</TableCell>
+                                                                                <TableCell>{activity.total}</TableCell>
+                                                                                <TableCell>{activity.completed}</TableCell>
+                                                                                <TableCell>{activity.version !== null ? activity.version : ""}</TableCell>
+                                                                            </TableRow>
+                                                                        );
+                                                                    })}
+                                                                <TableRow>
+                                                                    <TableCell colSpan={10}>
+                                                                        <TextareaAutosize
+                                                                            id={`desc-${idx}`}
+                                                                            rows={4} // Set the default number of rows
+                                                                            rowsMax={4} // Set the maximum number of rows before the scrollbar appears
+                                                                            placeholder="توضیحات در رابطه با کاربر وارد کنید..."
+                                                                            dir="rtl"
+                                                                            style={{
+                                                                                border: '1px solid #ccc',
+                                                                                outline: '2px solid #ccc',
+                                                                                outlineOffset: '2px',
+                                                                                borderRadius: '4px',
+                                                                                padding: '0.5rem',
+                                                                                width: '100%',
+                                                                                resize: 'vertical', overflow: 'auto'
+                                                                            }}
+                                                                            value={user.tabletUserDescription}
+                                                                        />
+                                                                        <Button variant="contained" color="secondary"
+                                                                                onClick={() => handleOpenDialog(user.tabletUserId, user.tabletUserDescription)}>
+                                                                            اضافه کردن توضیحات
+                                                                        </Button>
+                                                                    </TableCell>
+                                                                </TableRow>
+                                                            </TableBody>
+                                                        </Table>
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                    <Dialog open={isDialogOpen} onClose={handleCloseDialog} style={{minWidth: '800px'}}>
+                        <DialogTitle>متن توضیح</DialogTitle>
+                        <DialogContent>
+                            <TextareaAutosize
+                                multiline
+                                dir="rtl"
+                                rows={4}
+                                maxRows={5}
+                                placeholder="توضیحات در رابطه با کاربر وارد کنید..."
+                                style={{
+                                    width: '100%',
+                                    minWidth: '400px',
+                                    margin: '5px',
+                                    border: '1px solid #ccc',
+                                    outline: '2px solid #ccc',
+                                    outlineOffset: '2px',
+                                    borderRadius: '4px'
                                 }}
-                                inputProps={{'aria-label': 'Select Page Size'}}
-                            >
-                                <MenuItem value={10}>10</MenuItem>
-                                <MenuItem value={20}>20</MenuItem>
-                                <MenuItem value={50}>50</MenuItem>
-                                <MenuItem value={100}>100</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </div>
-                )
+                                value={inputText}
+                                onChange={(e) => setInputText(e.target.value)}
+                            />
+                        </DialogContent>
+                        <DialogActions>
+                            <Button onClick={handleCloseDialog} color="primary">
+                                لغو
+                            </Button>
+                            <Button onClick={handleSaveAndClose} color="primary">
+                                اعمال
+                            </Button>
+                        </DialogActions>
+                    </Dialog>
+                    {/*<PaginationComponent*/}
+                    {/*    totalPages={totalPages}*/}
+                    {/*    currentPage={currentPage}*/}
+                    {/*    handlePageChange={handlePageChange}*/}
+                    {/*/>*/}
+                    {
+                        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
+                            <Pagination id={'pagination'} size="lg">
+                                <Pagination.First disabled={currentPage === 1} onClick={() => handlePageChange(1)}/>
+                                <Pagination.Prev disabled={currentPage === 1}
+                                                 onClick={() => handlePageChange(currentPage - 1)}/>
+                                {pageItems}
+                                <Pagination.Next disabled={currentPage === totalPages}
+                                                 onClick={() => handlePageChange(currentPage + 1)}/>
+                                <Pagination.Last disabled={currentPage === totalPages}
+                                                 onClick={() => handlePageChange(totalPages)}/>
+                            </Pagination>
+                            <FormControl sx={{minWidth: 120}}>
+                                <Select
+                                    value={pageSize}
+                                    onChange={e => {
+                                        setPageSize(e.target.value);
+                                        refreshProjectList(e.target.value, centerId, days);
+                                    }}
+                                    inputProps={{'aria-label': 'Select Page Size'}}
+                                >
+                                    <MenuItem value={10}>10</MenuItem>
+                                    <MenuItem value={20}>20</MenuItem>
+                                    <MenuItem value={50}>50</MenuItem>
+                                    <MenuItem value={100}>100</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </div>
+                    }
+                    <Snackbar
+                        anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
+                        open={snackOpen}
+                        onClose={handleSnackClose}
+                        key={'bottom' + 'left'}
+                    >
+                        <Alert onClose={handleSnackClose} severity={severity} sx={{width: '100%'}}>
+                            {alertMessage}
+                        </Alert>
+                    </Snackbar>
+                </div>
             }
-            <Snackbar
-                anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
-                open={snackOpen}
-                onClose={handleSnackClose}
-                key={'bottom' + 'left'}
-            >
-                <Alert onClose={handleSnackClose} severity={severity} sx={{width: '100%'}}>
-                    {alertMessage}
-                </Alert>
-            </Snackbar>
         </>
     )
 }

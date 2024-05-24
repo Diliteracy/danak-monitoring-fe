@@ -19,6 +19,11 @@ pagination {
     margin-top: 10px;
     min-width: 820px;
 }
+.table-view-circular-progress{
+    margin-top: 20vh;
+    margin-left: 50vw;
+    transform: translate(-50%, -50%);
+}
 tbody tr:nth-child(odd) {
     background-color: #f2f2f2;
 }
