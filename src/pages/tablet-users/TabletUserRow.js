@@ -1,10 +1,10 @@
 import React, {useState} from 'react';
 import {IconButton, ListItemIcon, ListItemText, Menu, MenuItem} from '@mui/material';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
-import {ArchiveOutlined, ArrowUpward, Delete, History, Restore} from '@mui/icons-material';
+import {ArchiveOutlined, ArrowUpward, History, HistoryToggleOffOutlined} from '@mui/icons-material';
 import {useNavigate} from "react-router-dom"; // Import the icons you need
 
-const TabletUserRow = ({row, key, persianDate, handleArchiveClick,handleUnArchiveClick}) => {
+const TabletUserRow = ({row, key, persianDate, handleArchiveClick, handleUnArchiveClick,handleAssignRecoveryPhraseClick}) => {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState(null);
 
@@ -17,7 +17,7 @@ const TabletUserRow = ({row, key, persianDate, handleArchiveClick,handleUnArchiv
     };
 
     return (
-        <tr key={key} style={{ background: row.archived ? 'lightcoral' : 'inherit' }}>
+        <tr key={key} style={{background: row.archived ? 'lightcoral' : 'inherit'}}>
             <td>{row.id}</td>
             <td>{row.firstName}</td>
             <td>{row.lastName}</td>
@@ -25,23 +25,25 @@ const TabletUserRow = ({row, key, persianDate, handleArchiveClick,handleUnArchiv
             <td>{row.tablet.identifier}</td>
             <td>{`${persianDate.year}/${persianDate.month}/${persianDate.day}`}</td>
             <td>{`${persianDate.hours}:${persianDate.minutes}:${persianDate.seconds}`}</td>
+            <td>{row.recoveryPhrase}</td>
             <td>
-
                 <IconButton onClick={handleClick}>
                     <MoreHorizIcon/>
                 </IconButton>
-                <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleClose}
-                >
+                <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
                     <MenuItem
-                        onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}
-                    >
+                        onClick={() => navigate(`/activity-progress?userId=${row.id}&name=${row.firstName}&lname=${row.lastName}&tid=${row.tablet.id}&aid=${row.tablet.name}&ide=${row.tablet.identifier ?? ''}`)}>
+                        <HistoryToggleOffOutlined>
+                            <History/>
+                        </HistoryToggleOffOutlined>
+                        <ListItemText primary="مشاهده فعالیت های کاربر"/>
+                    </MenuItem>
+                    <MenuItem
+                        onClick={handleAssignRecoveryPhraseClick}>
                         <ListItemIcon>
                             <History/>
                         </ListItemIcon>
-                        <ListItemText primary="مشاهده فعالیت های کاربر"/>
+                        <ListItemText primary="تخصیص عبارت بازیابی"/>
                     </MenuItem>
                     {row.archived ? <MenuItem
                         onClick={handleUnArchiveClick}
@@ -50,7 +52,7 @@ const TabletUserRow = ({row, key, persianDate, handleArchiveClick,handleUnArchiv
                             <ArrowUpward/>
                         </ListItemIcon>
                         <ListItemText primary="از آرشیو خارج کردن کاربر"/>
-                    </MenuItem>:<MenuItem
+                    </MenuItem> : <MenuItem
                         onClick={handleArchiveClick}
                     >
                         <ListItemIcon>

@@ -13,6 +13,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import TabletUserRow from "./TabletUserRow";
 import {MenuItem, Select} from "@mui/material";
+import TextField from "@mui/material/TextField";
 
 export default function TabletUsers(props) {
     const location = useLocation();
@@ -28,15 +29,38 @@ export default function TabletUsers(props) {
     const [totalPages, setTotalPages] = useState(0);
     const [firstPage, setFirstPage] = useState(true);
     const [lastPage, setLastPage] = useState(false);
-    const [archiveId, setArchiveId] = useState(null);
+    const [selectedTabletUserId, setSelectedTabletUserId] = useState(null);
     const [unarchiveId, setUnarchiveId] = useState(null);
     const [displayArchive, setDisplayArchive] = useState(false);
     const [openArchiveDialog, setOpenArchiveDialog] = useState(false);
     const [openUnarchiveDialog, setOpenUnarchiveDialog] = useState(false);
+    const [openRecoveryPhraseDialog, setOpenRecoveryPhraseDialog] = useState(false);
+    const [recoveryPhrase, setRecoveryPhrase] = useState('');
 
     // const todayFa =
     function handleSearchChange(event) {
         setSearchQuery(event.target.value);
+    }
+
+    function handleRecoveryPhraseDialogClose(event) {
+        setOpenRecoveryPhraseDialog(false);
+        setRecoveryPhrase('');
+    }
+
+    function handleRecoveryPhraseDialogSave(event) {
+        axios({
+            method: 'post',
+            url: `${process.env.REACT_APP_API_URL}/api/tablet-users/set-recovery-phrase/${selectedTabletUserId}?recoveryPhrase=${recoveryPhrase}`,
+            headers: {
+                Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
+                'Content-Type': 'application/json',
+            }
+        }).then((res) => {
+            setSelectedTabletUserId(null);
+            setOpenRecoveryPhraseDialog(false);
+            getTabletUsers(tabletId, displayArchive);
+        });
+        setRecoveryPhrase('');
     }
 
     function handleSearchSubmit(event) {
@@ -103,22 +127,21 @@ export default function TabletUsers(props) {
                 setTabletUserList(res.data.content);
                 setFirstPage(res.data.first);
                 setLastPage(res.data.last);
-            })
-            .catch((err) => console.log(err));
+            }).catch((err) => console.log(err));
     }
 
     const handleArchiveConfirm = async () => {
         try {
             axios({
                 method: 'delete',
-                url: `${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${archiveId}`,
+                url: `${process.env.REACT_APP_API_URL}/api/tablet-user-archive/${selectedTabletUserId}`,
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`,
                     'Content-Type': 'application/json',
                 }
             }).then((res) => {
-                setTabletUserList(prevData => prevData.filter(row => row.id !== archiveId));
-                setArchiveId(null);
+                setTabletUserList(prevData => prevData.filter(row => row.id !== selectedTabletUserId));
+                setSelectedTabletUserId(null);
                 setOpenArchiveDialog(false);
             });
         } catch (error) {
@@ -149,7 +172,7 @@ export default function TabletUsers(props) {
     };
 
     const handleArchiveDeleteCancel = () => {
-        setArchiveId(null);
+        setSelectedTabletUserId(null);
         setOpenArchiveDialog(false);
     };
 
@@ -217,6 +240,7 @@ export default function TabletUsers(props) {
                 <th>شناسه داخلی</th>
                 <th>تاریخ ایجاد</th>
                 <th>زمان ایجاد</th>
+                <th>عبارت بازیابی</th>
                 <th>عملیات</th>
             </tr>
             </thead>
@@ -229,12 +253,16 @@ export default function TabletUsers(props) {
                             row={row}
                             persianDate={PersianDateUtil.getPersianDate(row.createTimeStamp)}
                             handleArchiveClick={() => {
-                                setArchiveId(row.id);
+                                setSelectedTabletUserId(row.id);
                                 setOpenArchiveDialog(true);
                             }}
                             handleUnArchiveClick={() => {
                                 setUnarchiveId(row.id);
                                 setOpenUnarchiveDialog(true);
+                            }}
+                            handleAssignRecoveryPhraseClick={() => {
+                                setSelectedTabletUserId(row.id);
+                                setOpenRecoveryPhraseDialog(true);
                             }}
                         />
                     );
@@ -267,6 +295,35 @@ export default function TabletUsers(props) {
                     </Button>
                     <Button onClick={handleUnarchiveConfirm} color="secondary">
                         بازگردانده شود
+                    </Button>
+                </DialogActions>
+            </Dialog>
+            <Dialog open={openRecoveryPhraseDialog} onClose={handleRecoveryPhraseDialogClose}
+                    style={{minWidth: '800px'}}>
+                <DialogTitle>متن توضیح</DialogTitle>
+                <DialogContent>
+                    <TextField
+                        dir="rtl"
+                        placeholder="عبارت بازیابی را وارد کنید..."
+                        style={{
+                            width: '100%',
+                            minWidth: '400px',
+                            margin: '5px',
+                            border: '1px solid #ccc',
+                            outline: '2px solid #ccc',
+                            outlineOffset: '2px',
+                            borderRadius: '4px'
+                        }}
+                        value={recoveryPhrase}
+                        onChange={(e) => setRecoveryPhrase(e.target.value)}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleRecoveryPhraseDialogClose} color="primary">
+                        لغو
+                    </Button>
+                    <Button onClick={handleRecoveryPhraseDialogSave} color="primary">
+                        اعمال
                     </Button>
                 </DialogActions>
             </Dialog>
