@@ -72,7 +72,7 @@ export default function Tablets(props) {
             const updatedCenters = [{
                 "id": 0,
                 "name": "بدون مرکز"
-            }, ...response.data]; // Add 'no center' item to the response data
+            }, ...response.data.content]; // Add 'no center' item to the response data
             setCenters(updatedCenters);
             setCenterDialogOpen(true);
         }).catch(error => {
