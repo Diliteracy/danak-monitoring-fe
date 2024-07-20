@@ -68,7 +68,7 @@ export default function ListCenter(props) {
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         })
             .then((res) => {
-                setCenterList(res.data);
+                setCenterList(res.data.content);
             })
             .catch((err) => console.log(err));
     }

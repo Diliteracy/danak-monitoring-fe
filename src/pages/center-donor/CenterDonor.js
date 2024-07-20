@@ -87,7 +87,7 @@ export default function CenterDonor(props) {
             url: `${process.env.REACT_APP_API_URL}/api/centers-panel?page=0&size=9999`,
             headers: {Authorization: `Bearer ${sessionStorage.getItem('TOKEN')}`},
         }).then(response => {
-            setCenters(response.data);
+            setCenters(response.data.content);
             setDialogOpen(true);
         }).catch(error => {
             console.error('Error fetching data:', error);
